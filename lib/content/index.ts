@@ -1,16 +1,17 @@
 import "server-only";
 import { draftMode } from "next/headers";
 import { cache } from "react";
+import { redirects } from "@/redirects";
 import { sanityConfigured } from "@/sanity/env";
-import type { BeforeAfterCase, LegalPage, Navigation, Page, Person, Post, Service, Testimonial } from "../types";
+import type { BeforeAfterCase, ContentPage, LegalPage, Navigation, Page, Person, Post, Service, Testimonial } from "../types";
 import { local } from "./local";
 import { fromSanity } from "./sanity";
 
 /**
  * Content accessors. When the Sanity project is configured (sanity/env.ts)
  * and reachable, documents come from the CMS; otherwise, and for any
- * collection the CMS does not have yet, the built-in JSON in content/ is used,
- * so the site looks the same until the dataset is seeded.
+ * document the CMS does not have yet, the built-in JSON in content/ is used,
+ * so the site looks the same before, during and after the seed.
  *
  * Visitors see published documents only. In draft preview (a signed TTR OS
  * link, app/api/preview) drafts are laid over the published documents, and
@@ -45,12 +46,30 @@ function overlay<T>(cms: T[], builtIn: T[]): T[] {
   return [...out, ...cms.filter((d) => !used.has(keyOf(d) ?? ""))];
 }
 
+/**
+ * For visitors: Sanity's documents in Sanity's order, plus any built-in
+ * document Sanity does not have. With an empty dataset or a fully seeded one
+ * this changes nothing. It matters in between: one post published by TTR OS
+ * before the seed must not make the 30 built-in posts disappear, so a
+ * built-in address is never lost. (To retire a built-in document, remove its
+ * file in content/.)
+ */
+function keepBuiltIn<T>(name: string, cms: T[], builtIn: T[]): T[] {
+  if (name === "navigation") return cms; // one document, not a list
+  const have = new Set(cms.map(keyOf));
+  const missing = builtIn.filter((d) => !have.has(keyOf(d)));
+  if (!missing.length) return cms;
+  const all = [...cms, ...missing];
+  if (name === "posts") (all as { datePublished?: string }[]).sort((a, b) => ((a.datePublished ?? "") < (b.datePublished ?? "") ? 1 : -1));
+  return all;
+}
+
 async function collection<T>(name: keyof typeof local, fallback: () => T[]): Promise<T[]> {
   if (sanityConfigured) {
     const preview = await isPreview();
     try {
       const docs = await fromSanity<T>(name, preview);
-      if (docs && docs.length) return preview ? overlay(docs, fallback()) : docs;
+      if (docs && docs.length) return preview ? overlay(docs, fallback()) : keepBuiltIn(name, docs, fallback());
     } catch (err) {
       console.warn(`[content] Sanity unavailable for ${name}, using built-in content:`, (err as Error).message);
     }
@@ -66,6 +85,27 @@ export const getPeople = cache(() => collection<Person>("people", local.people))
 export const getTestimonials = cache(() => collection<Testimonial>("testimonials", local.testimonials));
 export const getCases = cache(() => collection<BeforeAfterCase>("cases", local.cases));
 export const getNavigation = cache(async (): Promise<Navigation> => (await collection<Navigation>("navigation", () => [local.navigation()]))[0]);
+
+/** Addresses a new page may never use: the site's own routes and every one-part address that redirects. */
+const RESERVED = new Set(["api", "cms", "og", "services", "category", "sitemap", "styleguide", "tmj-treatments", "feed", "page", "images", ...redirects.map((r) => r.source.slice(1)).filter((s) => /^[a-z0-9-]+$/.test(s))]);
+
+/**
+ * New pages made in Sanity (type "contentPage"). There is no built-in copy:
+ * with no such document, or with Sanity unreachable, the list is empty and
+ * nothing new answers.
+ */
+export const getContentPages = cache(async (): Promise<ContentPage[]> => {
+  if (!sanityConfigured) return [];
+  try {
+    return ((await fromSanity<ContentPage>("contentPages", await isPreview())) ?? []).filter((p) => !RESERVED.has(p.slug));
+  } catch (err) {
+    console.warn("[content] Sanity unavailable for contentPages:", (err as Error).message);
+    return [];
+  }
+});
+export async function getContentPage(slug: string) {
+  return (await getContentPages()).find((p) => p.slug === slug);
+}
 
 export async function getService(slug: string) {
   return (await getServices()).find((s) => s.slug === slug);

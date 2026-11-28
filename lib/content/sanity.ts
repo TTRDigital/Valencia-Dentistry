@@ -1,7 +1,10 @@
 import "server-only";
 import { createClient, type SanityClient } from "next-sanity";
 import { apiVersion, dataset, projectId, sanityConfigured } from "@/sanity/env";
-import { toMarkdown } from "../portable.ts";
+import { normalizeContentPage, normalizePost } from "./normalize.ts";
+
+/** True when draft preview can read drafts (the Viewer token is set on the Vercel project). */
+export const canReadDrafts = (): boolean => !!process.env.SANITY_READ_TOKEN;
 
 /**
  * Reads from Sanity. Documents are stored in the same shape as the built-in
@@ -27,7 +30,8 @@ const IMG = `{ "src": asset->url, "width": asset->metadata.dimensions.width, "he
 
 const QUERIES: Record<string, string> = {
   services: `*[_type == "service" && !(_id in path("drafts.**"))] | order(name asc) { ..., hero { ..., image ${IMG} }, understanding { ..., image ${IMG} }, why { ..., cards[] { ..., image ${IMG} } }, candidate { ..., image ${IMG} } }`,
-  posts: `*[_type == "post" && !(_id in path("drafts.**"))] | order(datePublished desc) { ..., "image": coalesce(photo.asset->url, image), "imageAlt": coalesce(photo.alt, imageAlt), "bodyPT": body, "body": "" }`,
+  posts: `*[_type == "post" && !(_id in path("drafts.**"))] | order(datePublished desc) { ..., "image": coalesce(photo.asset->url, image.asset->url, image), "imageAlt": coalesce(photo.alt, image.alt, imageAlt), "bodyPT": body, "body": "" }`,
+  contentPages: `*[_type == "contentPage" && !(_id in path("drafts.**"))] | order(_createdAt asc) { ..., image ${IMG}, seo { ..., ogImage ${IMG} }, "bodyPT": body, "body": "" }`,
   pages: `*[_type == "page" && !(_id in path("drafts.**"))] { ..., sections[] { ..., image ${IMG}, images[] ${IMG} } }`,
   legal: `*[_type == "legalPage" && !(_id in path("drafts.**"))] { ... }`,
   people: `*[_type == "person" && !(_id in path("drafts.**"))] | order(order asc) { ..., image ${IMG} }`,
@@ -43,8 +47,8 @@ export async function fromSanity<T>(name: string, drafts = false): Promise<T[] |
   const docs = preview
     ? await preview.fetch<Record<string, unknown>[]>(q, {}, { cache: "no-store" })
     : await client.fetch<Record<string, unknown>[]>(q, {}, { next: { revalidate: 300, tags: ["sanity", name] } });
-  if (name === "posts") {
-    for (const d of docs) if (Array.isArray(d.bodyPT)) d.body = toMarkdown(d.bodyPT as never);
-  }
+  // Posts and new pages may be thin (written by TTR OS's engine): bring them to the shape the views expect, and drop any without a title or a clean slug.
+  if (name === "posts") return docs.map(normalizePost).filter(Boolean) as T[];
+  if (name === "contentPages") return docs.map(normalizeContentPage).filter(Boolean) as T[];
   return docs as T[];
 }

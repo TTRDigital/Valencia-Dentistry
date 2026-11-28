@@ -103,6 +103,30 @@ export const page = defineType({
   preview: { select: { title: "title", subtitle: "path" } },
 });
 
+/**
+ * New pages (TTR OS's engine writes these, or an editor in /cms): one address
+ * at the site root, /<slug>/. The built-in pages above ("page") keep their
+ * fixed addresses and sections; a new page can never replace one of them,
+ * the site looks those up first (app/[slug]/page.tsx).
+ */
+export const contentPage = defineType({
+  name: "contentPage",
+  title: "New page",
+  type: "document",
+  groups: [{ name: "content", title: "Content", default: true }, { name: "seo", title: "SEO" }],
+  fields: [
+    defineField({ name: "title", type: "string", group: "content", title: "Title (the H1)", validation: (r) => r.required() }),
+    defineField({ name: "slug", type: "slug", group: "content", options: { source: "title", maxLength: 80 }, description: "The address is /<slug>/. Lowercase letters, numbers and dashes. An address the site already uses is never replaced.", validation: (r) => r.required().custom((v) => (!v?.current || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.current) ? true : "Lowercase letters, numbers and dashes only")) }),
+    defineField({ name: "path", type: "string", group: "content", description: "Filled by TTR OS: /<slug>/. The site builds the address from the slug.", readOnly: true }),
+    defineField({ name: "intro", type: "text", rows: 2, group: "content", title: "Intro line under the title" }),
+    defineField({ name: "image", type: "siteImage", group: "content", title: "Photo (optional)" }),
+    defineField({ name: "body", type: "richBody", group: "content" }),
+    defineField({ name: "structuredData", type: "text", rows: 8, group: "seo", title: "Structured data (JSON-LD, optional)", description: "One JSON object or a list. Ratings and reviews are always left out." }),
+    ...seoFields,
+  ],
+  preview: { select: { title: "title", subtitle: "slug.current" } },
+});
+
 const cardList = (name: string, title: string) => defineField({ name, title, type: "array", group: "content", of: [defineArrayMember({ type: "object", fields: [defineField({ name: "title", type: "string" }), defineField({ name: "text", type: "text", rows: 3 }), defineField({ name: "image", type: "siteImage" })] })] });
 
 export const service = defineType({
@@ -229,5 +253,5 @@ export const legalPage = defineType({
   ],
 });
 
-export const schemaTypes = [seo, siteImage, faqItem, link, feature, step, tableBlock, richBody, ...sectionTypes, siteSettings, navigation, page, service, post, person, testimonial, beforeAfterCase, faq, legalPage];
+export const schemaTypes = [seo, siteImage, faqItem, link, feature, step, tableBlock, richBody, ...sectionTypes, siteSettings, navigation, page, contentPage, service, post, person, testimonial, beforeAfterCase, faq, legalPage];
 export const singletonTypes = new Set(["siteSettings", "navigation"]);
