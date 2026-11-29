@@ -86,3 +86,10 @@ export function normalizeContentPage(d: Raw): ContentPage | null {
     updated: str(d._updatedAt) || undefined,
   };
 }
+
+/** A Date for the sitemap, or undefined when the text is missing or not a date (an invalid date would break the sitemap). */
+export function dateOrUndefined(text: unknown): Date | undefined {
+  if (!str(text)) return undefined;
+  const d = new Date(text as string);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}

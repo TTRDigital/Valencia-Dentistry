@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getContentPages, getLegalPages, getPages, getPosts, getServices } from "@/lib/content";
+import { dateOrUndefined } from "@/lib/content/normalize";
 import { absoluteUrl } from "@/lib/site";
 
 const STATIC: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
@@ -16,9 +17,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const p of pages) if (!listed.has(p.path) && !p.seo.noindex) rows.push({ url: absoluteUrl(p.path), lastModified: now, priority: 0.8, changeFrequency: "monthly" });
   for (const s of services) rows.push({ url: absoluteUrl(s.path), lastModified: now, priority: 0.8, changeFrequency: "monthly" });
   for (const l of legal) if (!l.seo.noindex) rows.push({ url: absoluteUrl(l.path), lastModified: now, priority: 0.3, changeFrequency: "yearly" });
-  for (const p of posts) rows.push({ url: absoluteUrl(p.path), lastModified: new Date(p.dateModified || p.datePublished), priority: 0.6, changeFrequency: "monthly" });
+  for (const p of posts) rows.push({ url: absoluteUrl(p.path), lastModified: dateOrUndefined(p.dateModified) ?? dateOrUndefined(p.datePublished), priority: 0.6, changeFrequency: "monthly" });
   // New pages made in Sanity, unless a built-in page, legal page or post already has the address (that one is shown, see app/[slug]/page.tsx).
   const taken = new Set(rows.map((r) => r.url));
-  for (const p of added) if (!p.seo?.noindex && !taken.has(absoluteUrl(p.path))) rows.push({ url: absoluteUrl(p.path), lastModified: p.updated ? new Date(p.updated) : now, priority: 0.6, changeFrequency: "monthly" });
+  for (const p of added) if (!p.seo?.noindex && !taken.has(absoluteUrl(p.path))) rows.push({ url: absoluteUrl(p.path), lastModified: dateOrUndefined(p.updated) ?? now, priority: 0.6, changeFrequency: "monthly" });
   return rows;
 }
