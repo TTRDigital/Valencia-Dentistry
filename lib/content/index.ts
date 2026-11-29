@@ -1,10 +1,10 @@
 import "server-only";
 import { draftMode } from "next/headers";
 import { cache } from "react";
-import { redirects } from "@/redirects";
 import { sanityConfigured } from "@/sanity/env";
 import type { BeforeAfterCase, ContentPage, LegalPage, Navigation, Page, Person, Post, Service, Testimonial } from "../types";
 import { local } from "./local";
+import { isReserved } from "./reserved";
 import { fromSanity } from "./sanity";
 
 /**
@@ -86,9 +86,6 @@ export const getTestimonials = cache(() => collection<Testimonial>("testimonials
 export const getCases = cache(() => collection<BeforeAfterCase>("cases", local.cases));
 export const getNavigation = cache(async (): Promise<Navigation> => (await collection<Navigation>("navigation", () => [local.navigation()]))[0]);
 
-/** Addresses a new page may never use: the site's own routes and every one-part address that redirects. */
-const RESERVED = new Set(["api", "cms", "og", "services", "category", "sitemap", "styleguide", "tmj-treatments", "feed", "page", "images", ...redirects.map((r) => r.source.slice(1)).filter((s) => /^[a-z0-9-]+$/.test(s))]);
-
 /**
  * New pages made in Sanity (type "contentPage"). There is no built-in copy:
  * with no such document, or with Sanity unreachable, the list is empty and
@@ -97,7 +94,7 @@ const RESERVED = new Set(["api", "cms", "og", "services", "category", "sitemap",
 export const getContentPages = cache(async (): Promise<ContentPage[]> => {
   if (!sanityConfigured) return [];
   try {
-    return ((await fromSanity<ContentPage>("contentPages", await isPreview())) ?? []).filter((p) => !RESERVED.has(p.slug));
+    return ((await fromSanity<ContentPage>("contentPages", await isPreview())) ?? []).filter((p) => !isReserved(p.slug));
   } catch (err) {
     console.warn("[content] Sanity unavailable for contentPages:", (err as Error).message);
     return [];

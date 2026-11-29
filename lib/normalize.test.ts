@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { normalizeContentPage, normalizePost, parseStructuredData, slugOf } from "./content/normalize.ts";
+import { dateOrUndefined, normalizeContentPage, normalizePost, parseStructuredData, slugOf } from "./content/normalize.ts";
+import { isReserved } from "./content/reserved.ts";
 import { markdownToPortableText, toMarkdown } from "./portable.ts";
 
 const block = (text: string, style = "normal") => ({ _type: "block", _key: text, style, markDefs: [], children: [{ _type: "span", _key: "s", text, marks: [] }] });
@@ -61,4 +62,17 @@ test("structured data text is parsed, and bad JSON is left out", () => {
   assert.deepEqual(parseStructuredData('[{"@type":"A"},"x",{"@type":"B"}]'), [{ "@type": "A" }, { "@type": "B" }]);
   assert.deepEqual(parseStructuredData("{not json"), []);
   assert.deepEqual(parseStructuredData(undefined), []);
+});
+
+test("a date that does not parse gives no sitemap date instead of an invalid one", () => {
+  assert.equal(dateOrUndefined("2026-11-28T10:00:00Z")?.toISOString(), "2026-11-28T10:00:00.000Z");
+  assert.equal(dateOrUndefined("2026-11-28")?.toISOString(), "2026-11-28T00:00:00.000Z");
+  assert.equal(dateOrUndefined("next Tuesday-ish"), undefined);
+  assert.equal(dateOrUndefined(""), undefined);
+  assert.equal(dateOrUndefined(undefined), undefined);
+});
+
+test("a new page cannot use the site's routes or the first part of any redirect", () => {
+  for (const slug of ["api", "cms", "services", "category", "blog", "home", "author", "ozone-therapy", "dental-implants", "index.php", "Author"]) assert.equal(isReserved(slug), true, slug);
+  for (const slug of ["dentist-stevenson-ranch", "about", "authors"]) assert.equal(isReserved(slug), false, slug);
 });
