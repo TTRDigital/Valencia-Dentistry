@@ -138,6 +138,25 @@ export type LegalPage = {
   seo: Seo;
 };
 
+/**
+ * A new page made in Sanity (document type "contentPage", written by TTR OS's
+ * engine or by hand in /cms): a title, text and SEO fields at /<slug>/. It can
+ * never take the address of a built-in page, legal page or blog post.
+ */
+export type ContentPage = {
+  slug: string;
+  path: string;
+  title: string;
+  intro?: string;
+  image?: SiteImage;
+  /** Markdown, converted from the Portable Text body (lib/portable.ts). */
+  body: string;
+  /** Optional JSON-LD objects from the structuredData field; ratings and reviews are always stripped when printed. */
+  structuredData: Record<string, unknown>[];
+  seo: Seo;
+  updated?: string;
+};
+
 /* ---------- Flexible page sections ---------- */
 
 export type HeroSection = { _type: "hero"; mobileImage?: SiteImage; typed?: string; eyebrow?: string; heading: string; lead?: string; primary?: Link; secondary?: Link; image?: SiteImage; gallery?: SiteImage[]; variant?: "home" | "page" | "landing"; trust?: boolean };
