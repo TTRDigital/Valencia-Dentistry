@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { faqEntries, groupSections, relatedServices } from "./content/page-layout.ts";
+import { faqEntries, groupSections, relatedServices, withoutRepeatedTitle } from "./content/page-layout.ts";
+import { normalizeContentPage, normalizePost } from "./content/normalize.ts";
 import { inlineText, parseMarkdown, type Block } from "./markdown.ts";
 
 const services = readdirSync(new URL("../content/services/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(`../content/services/${f}`, import.meta.url), "utf8")) as { slug: string; name: string; path: string; parentPath: string });
@@ -60,4 +61,30 @@ test("relatedServices links the treatment pages a page is about", () => {
   assert.equal(names("Veneers: What They Are and What to Ask", "veneers-guide")[0], "veneers");
   // nothing in common: the main treatment categories
   assert.ok(names("Something else", "something-else").every((s) => services.find((x) => x.slug === s)?.parentPath === "/services/"));
+});
+
+test("a heading at the top of the body that repeats the title is left out (the banner already shows it)", () => {
+  const blocks = withoutRepeatedTitle(parseMarkdown("# Full Arch Implants in Santa Clarita\n\nIntro.\n\n## Section\n\nText."), "Full Arch Implants in Santa Clarita");
+  assert.deepEqual(blocks.map((b) => (b.t === "heading" ? `h:${title(b)}` : b.t)), ["paragraph", "h:Section", "paragraph"]);
+  // a different first heading stays
+  assert.equal(withoutRepeatedTitle(parseMarkdown("## Something else\n\nText."), "Full Arch Implants").length, 2);
+});
+
+test("a TTR OS page never loses a block: unknown block types show as plain text, posts are unchanged", () => {
+  const b = (text: string, style = "normal") => ({ _type: "block", _key: text, style, markDefs: [], children: [{ _type: "span", _key: "s", text, marks: [] }] });
+  const bodyPT = [b("Intro."), { _type: "faqBlock", _key: "f", items: [{ _key: "1", question: "Does it hurt?", answer: "Most patients feel pressure, not pain." }] }, { _type: "image", _key: "i", asset: { _ref: "image-abc" }, alt: "Treatment room" }, b("End.")];
+  const warn = console.warn;
+  const logged: string[] = [];
+  console.warn = (m: string) => { logged.push(m); };
+  try {
+    const page = normalizeContentPage({ title: "T", slug: { current: "t" }, path: "/t/", bodyPT });
+    assert.equal(page?.body, "Intro.\n\nDoes it hurt?\n\nMost patients feel pressure, not pain.\n\nTreatment room\n\nEnd.");
+    const post = normalizePost({ title: "P", slug: "p", bodyPT });
+    assert.equal(post?.body, "Intro.\n\nEnd.");
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(logged.length, 4);
+  assert.match(logged[0], /faqBlock.*shown as plain text/);
+  assert.match(logged[2], /faqBlock.*not shown/);
 });

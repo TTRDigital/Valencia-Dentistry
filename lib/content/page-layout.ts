@@ -13,6 +13,14 @@ export type PageGroup = {
   kind: "text" | "faq" | "book";
 };
 
+const same = (a: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** The page title is the banner's H1: a heading at the very top of the body that repeats it is left out, so it is not shown twice. */
+export function withoutRepeatedTitle(blocks: Block[], title: string): Block[] {
+  const first = blocks[0];
+  return first?.t === "heading" && same(inlineText(first.children)) === same(title) ? blocks.slice(1) : blocks;
+}
+
 export type FaqEntry = { q: Extract<Block, { t: "heading" }>; a: Block[] };
 
 const FAQ_HEADING = /\b(faq|faqs|frequently asked|questions)\b/i;

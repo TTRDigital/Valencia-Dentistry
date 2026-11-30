@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ContentPage, SiteImage } from "@/lib/types";
 import { getServices } from "@/lib/content";
-import { faqEntries, faqLead, groupSections, relatedServices, type PageGroup } from "@/lib/content/page-layout";
+import { faqEntries, faqLead, groupSections, relatedServices, withoutRepeatedTitle, type PageGroup } from "@/lib/content/page-layout";
 import { parseMarkdown } from "@/lib/markdown";
 import { breadcrumbNode, graph, JsonLd, webPageNode } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -41,7 +41,7 @@ export async function ContentPageView({ page }: { page: ContentPage }) {
   // Banner: the page's own photo, else the photo of the treatment it is about (the one its service page uses), else a treatment room.
   const hero: SiteImage = page.image ?? related[0]?.hero.image ?? CLIENT.treatmentRoom;
 
-  const groups = groupSections(parseMarkdown(page.body));
+  const groups = groupSections(withoutRepeatedTitle(parseMarkdown(page.body), page.title));
   const book = groups.find((g) => g.kind === "book");
   const opening = groups[0] && !groups[0].heading ? groups[0] : undefined;
   const sections = groups.filter((g) => g !== opening && g !== book && g.kind === "text");
