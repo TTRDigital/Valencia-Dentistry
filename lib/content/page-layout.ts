@@ -13,20 +13,6 @@ export type PageGroup = {
   kind: "text" | "faq" | "book";
 };
 
-/**
- * The opening band: text before the first H2 together with the first text section after it, so a
- * short opening line still fills the space beside the practice photo. Returns the blocks to show
- * (the section's H2 kept in place) and the groups it used.
- */
-export function openingBlocks(groups: PageGroup[]): { blocks: Block[]; used: PageGroup[] } {
-  const first = groups.find((g) => g.kind === "text");
-  if (!first) return { blocks: [], used: [] };
-  if (first.heading) return { blocks: [first.heading, ...first.blocks], used: [first] };
-  const next = groups[groups.indexOf(first) + 1];
-  if (next?.kind === "text" && next.heading) return { blocks: [...first.blocks, next.heading, ...next.blocks], used: [first, next] };
-  return { blocks: first.blocks, used: [first] };
-}
-
 export type FaqEntry = { q: Extract<Block, { t: "heading" }>; a: Block[] };
 
 const FAQ_HEADING = /\b(faq|faqs|frequently asked|questions)\b/i;

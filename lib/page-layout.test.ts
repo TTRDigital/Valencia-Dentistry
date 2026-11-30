@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { faqEntries, groupSections, openingBlocks, relatedServices } from "./content/page-layout.ts";
+import { faqEntries, groupSections, relatedServices } from "./content/page-layout.ts";
 import { inlineText, parseMarkdown, type Block } from "./markdown.ts";
 
 const services = readdirSync(new URL("../content/services/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(`../content/services/${f}`, import.meta.url), "utf8")) as { slug: string; name: string; path: string; parentPath: string });
@@ -43,9 +43,6 @@ test("no text is lost or repeated: every block lands in exactly one place", () =
   const g = groupSections(blocks);
   const flat = g.flatMap((x) => [...(x.heading ? [x.heading] : []), ...x.blocks]);
   assert.deepEqual(flat, blocks);
-  const open = openingBlocks(g);
-  assert.deepEqual(open.blocks.map((b) => (b.t === "paragraph" ? inlineText(b.children) : title(b))), ["Opening line.", "What it is", "Text one."]);
-  assert.equal(open.used.length, 2);
 });
 
 test("a single section with a booking-like name is not taken out of the page", () => {
