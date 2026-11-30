@@ -49,10 +49,19 @@ function BlockView({ b }: { b: Block }) {
 }
 
 export function Markdown({ source, className }: { source: string; className?: string }) {
-  const blocks = parseMarkdown(source);
+  return <MarkdownBlocks blocks={parseMarkdown(source)} className={className} />;
+}
+
+/** The same rich text from already-parsed blocks (a page can split one body into several sections). */
+export function MarkdownBlocks({ blocks, className }: { blocks: Block[]; className?: string }) {
   return (
     <div className={cn("rich", className)}>
       {blocks.map((b, i) => <BlockView key={i} b={b} />)}
     </div>
   );
+}
+
+/** Inline text (bold, italic, links) of a heading or paragraph, for headings a page lays out itself. */
+export function InlineText({ nodes }: { nodes: Inline[] }) {
+  return <Inlines nodes={nodes} />;
 }
