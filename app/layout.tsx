@@ -3,6 +3,7 @@ import { Analytics } from "@/components/layout/Analytics";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileBar } from "@/components/layout/MobileBar";
+import { ReviewBar } from "@/components/preview/ReviewBar";
 import { ScrollToTop } from "@/components/motion/ScrollToTop";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { CustomCursor } from "@/components/motion/CustomCursor";
@@ -47,6 +48,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Analytics />
         {/* TTR OS tracker (public site key; invisible to visitors). */}
         <script src="https://portal.ttrdigitalmarketing.com/api/site/script/5a23a7758595" data-site="Sb6ar7iYfoIg6TakR5qtbA" defer />
+        {/* TTR OS review bar: draft previews and Vercel previews only. */}
+        <ReviewBar />
       </body>
     </html>
   );
