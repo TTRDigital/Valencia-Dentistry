@@ -1,6 +1,6 @@
 # Valencia Dentistry website
 
-A new, premium website for Valencia Dentistry (27420 Tourney Rd, Suite 240, Santa Clarita / Valencia, CA), built by TTR Digital Marketing. It keeps the structure, URLs and verified facts of the current site (valenciasmileexpert.com, "Valencia Smile Expert") and applies the new Valencia Dentistry identity: the V + tooth logo, and the charcoal / olive / warm grey / greige / ivory palette with the logo bronze for highlights. Stack: Next.js 16 (App Router, React Server Components), TypeScript, Tailwind CSS 4, next/image, next/font, Sanity CMS embedded at `/cms`, Vercel.
+A new, premium website for Valencia Dentistry (27420 Tourney Rd, Suite 240, Santa Clarita / Valencia, CA), built by TTR Digital Marketing. It keeps the structure, URLs and verified facts of the previous site (valenciasmileexpert.com) and applies the new Valencia Dentistry identity: the V + tooth logo, and the charcoal / olive / warm grey / greige / ivory palette with the logo bronze for highlights. Stack: Next.js 16 (App Router, React Server Components), TypeScript, Tailwind CSS 4, next/image, next/font, Sanity CMS embedded at `/cms`, Vercel.
 
 ## What is here
 

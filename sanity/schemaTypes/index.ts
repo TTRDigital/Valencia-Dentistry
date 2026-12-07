@@ -169,7 +169,7 @@ export const post = defineType({
     defineField({ name: "path", type: "string", group: "content", description: "URL, e.g. /dental-implants-cost/" }),
     defineField({ name: "category", type: "string", group: "content", options: { list: ["Dental Implants", "Oral Surgery", "Restorative Dentistry", "Cosmetic Dentistry", "Preventive Care", "Patient Guides"] } }),
     defineField({ name: "tags", type: "array", group: "content", of: [{ type: "string" }] }),
-    defineField({ name: "author", type: "string", group: "content", initialValue: "Dr. Neda Moezzi, DDS" }),
+    defineField({ name: "author", type: "string", group: "content", initialValue: "Dr. Nuriel Lavi, DDS" }),
     defineField({ name: "datePublished", type: "datetime", group: "content" }),
     defineField({ name: "dateModified", type: "datetime", group: "content" }),
     defineField({ name: "photo", type: "siteImage", group: "content", title: "Hero image" }),

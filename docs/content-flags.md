@@ -8,7 +8,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 
 - Source calls the procedure 'revolutionary' and 'life-changing'; omitted as hype.
 - Source promises 'same-day results' for all patients; softened to 'usually' since immediate temporary teeth depend on bone quality and implant stability on the day.
-- Source lists osteoporosis alongside diabetes as a condition that may rule patients out; kept as 'uncontrolled' conditions per the source, but Dr. Moezzi should confirm the wording.
+- Source lists osteoporosis alongside diabetes as a condition that may rule patients out; kept as 'uncontrolled' conditions per the source, but Dr. Lavi should confirm the wording.
 - Source FAQ links to the American Academy of Implant Dentistry; external link omitted because the content is plain text.
 
 ### Bone Grafting (/services/oral-surgery/bone-grafting/)
@@ -49,7 +49,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 ### Dental Implants (/services/dental-implants/)
 
 - Source claims implants can last 'a lifetime' and allow 'no dietary restrictions'; softened to 'can last for decades' and 'far fewer limits' to avoid promising outcomes.
-- Source lists zygomatic implants as an option; kept because it is on the page, but confirm Dr. Moezzi places these in-house rather than by referral.
+- Source lists zygomatic implants as an option; kept because it is on the page, but confirm Dr. Lavi places these in-house rather than by referral.
 - Source says 'same-day implants may be possible in select cases'; kept with that wording. Confirm the practice offers immediate temporary teeth.
 
 ### Holistic Dentistry (/services/holistic-dentistry/)
@@ -60,7 +60,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 
 ### Invisalign (/services/cosmetic-dentistry/invisalign/)
 
-- Source says Dr. Moezzi has 'helped countless patients'; omitted as an unverifiable count.
+- Source says Dr. Lavi has 'helped countless patients'; omitted as an unverifiable count.
 - Source calls the practice 'one of the top Invisalign providers in Santa Clarita'; omitted as an unverifiable ranking.
 - Braces cost ($3,000 to $7,000) from the comparison table omitted; braces treatment time (18 to 24 months) kept only as a general comparison, not practice pricing.
 - American Association of Orthodontists link reference and testimonials omitted.
@@ -156,7 +156,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 - Removed Reddit anecdotes (stitches loosening on day four, infection emerging months later) and summarized them in one neutral paragraph.
 - Source referenced a 'limited opioid' for the first 48 hours; reworded as 'stronger prescription relief only when needed' without naming a drug class.
 - Generic PubMed Central and American Academy of Periodontology references kept without a specific article.
-- Source referred to 'our oral surgery team'; reworded around Dr. Moezzi since she is the lead provider.
+- Source referred to 'our oral surgery team'; reworded around the dentist since he is the lead provider.
 
 ### Who Is a Candidate for Dental Implants? A Complete Guide (/candidate-for-dental-implants/)
 
@@ -177,7 +177,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 
 - Removed the Reddit anecdote section and two Reddit links; summarized as one neutral sentence about patient-reported patterns.
 - Cost tables relabeled as typical U.S. ranges rather than practice prices; source mixed practice patterns with national averages.
-- Source lead implied the practice has a dedicated implant surgeon; rewritten around Dr. Moezzi without adding credentials.
+- Source lead implied the practice has a dedicated implant surgeon; rewritten around Dr. Lavi without adding credentials.
 
 ### Dental Bridge Cost in Santa Clarita: A Local Price Guide (/dental-bridge-cost-guide/)
 
@@ -218,7 +218,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 ### Are Dental Implants Worth It for One Missing Tooth? (/dental-implants-for-one-missing-tooth/)
 
 - Reddit references removed; the $2,900 root canal anecdote and $3,500 to $4,500 implant figures kept only as general patient-reported ranges.
-- First-person clinician voice converted to third person (Dr. Moezzi) to match the site voice; no credentials or case counts added.
+- First-person clinician voice converted to third person (Dr. Lavi) to match the site voice; no credentials or case counts added.
 - Removed a stray call-to-action fragment from the last FAQ answer.
 - Cost tables relabeled as typical U.S. ranges rather than practice prices.
 
@@ -298,7 +298,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 - Removed 'veneers have a success rate of over 95% after 10 years' (unattributed); softened to 'long-term studies report high survival rates at ten years'.
 - Removed '96% of Invisalign patients would recommend the treatment' attributed to an American Association of Orthodontists survey; could not verify.
 - Kept the American Academy of Cosmetic Dentistry 74 percent career-success survey figure as attributed in the source; verify before publishing.
-- Added verified practice facts from the brand brief (digital scanning, in-house same-day crowns, Dr. Moezzi at every visit) that were not in the source.
+- Added verified practice facts from the brand brief (digital scanning, in-house same-day crowns, Dr. Lavi at every visit) that were not in the source.
 - Source had no FAQ section; faq is empty.
 
 ### What Is All-on-X? A Complete Guide to Full-Arch Implants (/what-is-all-on-x-complete-guide/)
@@ -319,7 +319,7 @@ Claims the copywriting pass left out of the new site, or kept but could not veri
 
 ### Why Choose Valencia Smile: What to Expect at Your First Visit (/why-choose-valencia-smile-what-to-expect-on-your-first-visit/)
 
-- Source described 'dentists and hygienists' (plural); rewritten around Dr. Moezzi as the single provider per the brand brief ('you see Dr. Moezzi at every visit').
+- Source described 'dentists and hygienists' (plural); rewritten around Dr. Lavi as the single provider per the brand brief ('you see Dr. Lavi at every visit').
 - Sedation modalities (nitrous oxide, oral conscious sedation, IV sedation or general anesthesia with anesthesiologists) are named because the source page names them; 'board-certified' was dropped in favor of the source body's 'qualified'. Verify the current sedation offering.
 - Added verified practice facts from the brand brief not in the source: $59 new patient special, PPO plans accepted, address, hours, CBCT and intraoral cameras, holistic and biocompatible approach.
 - Payment methods (credit and debit cards, cash) and third-party financing are from the source; verify they are current.
