@@ -22,8 +22,10 @@ export function slugOf(slug: unknown, path?: unknown): string {
   return SLUG.test(clean) ? clean : "";
 }
 
-function bodyOf(d: Raw): string {
-  if (Array.isArray(d.bodyPT)) return toMarkdown(d.bodyPT as never);
+/** Never drops a block silently: an unknown block type is logged (and, on a new page, shown as plain text). */
+function bodyOf(d: Raw, unknown: "text" | "skip" = "skip"): string {
+  const where = str(d.path) || str(d._id) || "a document";
+  if (Array.isArray(d.bodyPT)) return toMarkdown(d.bodyPT as never, { unknown, onUnknown: (type) => console.warn(`[content] ${where}: block type "${type}" ${unknown === "text" ? "shown as plain text" : "not shown"}`) });
   return str(d.body);
 }
 
@@ -80,7 +82,7 @@ export function normalizeContentPage(d: Raw): ContentPage | null {
     title,
     intro: str(d.intro) || undefined,
     image: image && typeof image === "object" && str(image.src) ? { ...image, alt: str(image.alt) } : undefined,
-    body: bodyOf(d),
+    body: bodyOf(d, "text"),
     structuredData: parseStructuredData(d.structuredData),
     seo,
     updated: str(d._updatedAt) || undefined,
