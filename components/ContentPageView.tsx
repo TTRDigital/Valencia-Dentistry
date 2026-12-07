@@ -1,27 +1,36 @@
 import type { ContentPage, SiteImage } from "@/lib/types";
 import { getServices } from "@/lib/content";
-import { groupSections, relatedServices, TTR_DESIGN, withoutRepeatedTitle } from "@/lib/content/page-layout";
-import { DOCTOR, SECTION_PHOTOS, reviewsFor } from "@/lib/content/page-extras";
-import { inlineText, parseMarkdown } from "@/lib/markdown";
+import { faqEntries, faqLead, groupSections, relatedServices, TTR_DESIGN, withoutRepeatedTitle, type PageGroup } from "@/lib/content/page-layout";
+import { DOCTOR, SECTION_PHOTOS, anchorOf, listify } from "@/lib/content/page-extras";
+import { inlineText, parseMarkdown, type Block } from "@/lib/markdown";
 import { CLIENT } from "@/lib/clientPhotos";
 import { site } from "@/lib/site";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PageHero } from "@/components/sections/Hero";
+import { InlineText, MarkdownBlocks } from "@/components/blocks/Markdown";
 import { Picture } from "@/components/ui/Picture";
-import { Icon } from "@/components/ui/Icons";
-import { TrustRow } from "@/components/sections/Hero";
-import { AnswerCard, AuthorBox, BookBand, BookButtons, Byline, FaqList, Framed, GuideMenu, H2, PageData, RatingBadge, ReviewCard, ServiceCards, TextSection } from "@/components/content/Parts";
+import { Container, Section } from "@/components/ui/Section";
+import { PageData } from "@/components/content/Parts";
 
 /**
- * A new page made in Sanity (type "contentPage", written by TTR OS). TTR-3659, direction A: "Dr. Lavi's guide".
- * The service pages' full-width office photo banner, now with Dr. Lavi's byline and the call to book; the trust
- * row; the text in a calm reading column beside a sticky card with Dr. Lavi and the guide menu, with the
- * practice's own photos between sections; real Google reviews on the page's subject; the FAQ accordion; related
- * services with photos; the author box; and the olive band to book or call with the address and hours.
- * No words are added to the page's text. Extra JSON-LD goes through JsonLd, which strips every rating and review.
+ * A new page made in Sanity (type "contentPage", written by TTR OS), laid out exactly like the site's own
+ * service pages (components/ServiceView.tsx; reference: /services/dental-implants/). Kia, Dec 7 (TTR-3766): no new
+ * design, a new page must look like it was always part of the site. Top to bottom, as on the service pages:
+ *   1. the photo banner (PageHero) with the photo of the treatment the page is about (its service page's banner);
+ *   2. the first section on the warm background (the service pages' "What it is"), with Dr. Lavi's name as the writer;
+ *   3. the other sections, alternating the warm band and the olive band; a longer olive section sits beside a photo
+ *      of the practice, as the service pages' "Benefits & care" does;
+ *   4. the full-width treatment room photo with the call to book and the phone (the service pages' section 6);
+ *   5. the questions, centred, in the service pages' plain accordion.
+ * No words are added to the page's text and nothing the service pages do not have. Extra JSON-LD goes through
+ * JsonLd, which strips every rating and review.
  */
 
-/** A photo before every third section (the 2nd, 5th, 8th...). */
-const PHOTO_EVERY = 3;
+const ON_OLIVE = "text-white/85 [&_a]:text-bronze-300 [&_a]:decoration-bronze-300/50 [&_strong]:text-white [&_h3]:text-white [&_li::marker]:text-bronze-300";
+const MIN_CHARS_FOR_PHOTO = 450;
+
+const text = (b: Block) => (b.t === "paragraph" || b.t === "heading" || b.t === "quote" ? inlineText(b.children) : b.t === "list" ? b.items.map((i) => inlineText(i)).join(" ") : "");
+const blocksOf = (g: PageGroup) => listify(g.blocks, (b) => (b.t === "paragraph" ? inlineText(b.children) : "")) as Block[];
+const idOf = (g: PageGroup) => (g.heading ? g.heading.id || anchorOf(inlineText(g.heading.children)) : undefined);
 
 export async function ContentPageView({ page }: { page: ContentPage }) {
   const crumbs = [{ name: "Home", path: "/" }, { name: page.title, path: page.path }];
@@ -29,153 +38,144 @@ export async function ContentPageView({ page }: { page: ContentPage }) {
 
   const services = await getServices();
   const related = relatedServices(page, services);
-  // Banner: the page's own photo, else a treatment room (the practice's own photo, never a stock picture).
-  const hero: SiteImage = page.image ?? CLIENT.treatmentRoom;
+  // Banner: the page's own photo, else the banner of the treatment's own service page (as the service pages show it).
+  const hero: SiteImage = page.image ?? related[0]?.hero.image ?? CLIENT.treatmentRoom;
 
   const groups = groupSections(withoutRepeatedTitle(parseMarkdown(page.body), page.title));
   const book = groups.find((g) => g.kind === "book");
   const opening = groups[0] && !groups[0].heading ? groups[0] : undefined;
   const sections = groups.filter((g) => g !== opening && g !== book && g.kind === "text");
   const faq = groups.find((g) => g.kind === "faq");
-  const reviews = reviewsFor(page, 3);
-  // The banner photo is not shown again lower down.
+  const [first, ...rest] = sections;
   const photos = SECTION_PHOTOS.filter((p) => p.src !== hero.src);
+  let used = 0;
 
   return (
-    <article data-ttr-design={TTR_DESIGN} data-ttr-direction="a">
+    <article data-ttr-design={TTR_DESIGN}>
       <div className="reading-progress" aria-hidden="true" />
 
-      {/* 1. The service pages' photo banner, with Dr. Lavi's byline and the call to book */}
-      <section data-hero="dark" className="on-dark relative isolate overflow-hidden bg-olive-900 text-white lg:flex lg:min-h-[560px] lg:items-end" aria-labelledby="hero-heading">
-        <div data-hero-media className="relative aspect-[16/10] w-full lg:absolute lg:inset-0 lg:-z-20 lg:aspect-auto">
-          <Picture image={hero} fill priority sizes="100vw" className="object-cover object-[50%_60%]" />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-olive-900 lg:hidden" />
-        </div>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 hidden lg:block lg:bg-[linear-gradient(90deg,rgba(91,107,90,0.95)_0%,rgba(91,107,90,0.75)_40%,rgba(91,107,90,0)_70%)]" />
-        <div className="container-x w-full pb-10 pt-4 lg:pb-16 lg:pt-28">
-          <div className="max-w-[36rem]">
-            <div className="mb-5">
-              <Breadcrumbs items={crumbs} light />
-            </div>
-            <h1 id="hero-heading" className="text-5xl text-white">{page.title}</h1>
-            {page.intro && <p className="mt-3 text-white/85">{page.intro}</p>}
-            <div className="mt-6">
-              <Byline light />
-            </div>
-            <BookButtons light className="mt-6" />
-          </div>
-        </div>
-      </section>
+      {/* 1. Photo banner */}
+      <PageHero crumbs={crumbs} heading={page.title} lead={page.intro} image={hero} primary={{ label: "Request an appointment", href: site.bookingUrl }} />
 
-      {/* 2. Trust row */}
-      <div className="border-b hairline bg-sand-50">
-        <div className="container-x py-4">
-          <TrustRow className="justify-center" />
-        </div>
-      </div>
-
-      {/* 3. The text beside Dr. Lavi and the guide menu */}
-      <section className="bg-warm py-14 sm:py-20">
-        <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
-          <div className="min-w-0 max-w-[44rem]">
-            {opening && <AnswerCard blocks={opening.blocks} className="mb-12" />}
-            <div className="space-y-12 sm:space-y-14">
-              {sections.map((g, i) => (
-                <div key={i} className="space-y-12 sm:space-y-14">
-                  {i % PHOTO_EVERY === 1 && i < sections.length - 1 && (
-                    <Framed image={photos[Math.floor(i / PHOTO_EVERY) % photos.length]} sizes="(min-width: 1024px) 700px, 100vw" aspect="aspect-[16/10]" />
-                  )}
-                  <TextSection g={g} />
-                </div>
-              ))}
+      {/* 2. What it is: the opening and the first section, with the writer's name */}
+      <Section id="overview" className="scroll-mt-28 bg-warm">
+        <Container>
+          <div className="max-w-3xl">
+            {first?.heading ? (
+              <h2 id={idOf(first)}>
+                <InlineText nodes={first.heading.children} />
+              </h2>
+            ) : null}
+            <p className="mt-3 text-sm text-grey-600">By {DOCTOR.name}</p>
+            <div className="mt-4 text-grey-700">
+              {opening ? <MarkdownBlocks blocks={blocksOf(opening)} /> : null}
+              {first ? <MarkdownBlocks blocks={blocksOf(first)} className={opening ? "mt-4" : undefined} /> : null}
             </div>
           </div>
+        </Container>
+      </Section>
 
-          <aside className="hidden lg:block">
-            <div className="sticky top-28 space-y-5">
-              <div className="card p-6">
-                <div className="flex items-center gap-3">
-                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
-                    <Picture image={DOCTOR.photo} fill sizes="64px" className="object-cover" />
-                  </span>
+      {/* 3. The other sections: warm and olive bands, as on the service pages */}
+      {rest.map((g, i) => {
+        const olive = i % 2 === 0;
+        const long = g.blocks.reduce((n, b) => n + text(b).length, 0) >= MIN_CHARS_FOR_PHOTO;
+        const photo = olive && long ? photos[used++ % photos.length] : undefined;
+        return (
+          <Section key={i} id={idOf(g)} className={olive ? "scroll-mt-28 bg-olive-900 text-white" : "scroll-mt-28 bg-warm"}>
+            <Container>
+              {photo ? (
+                <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+                  <div className="relative aspect-[4/5] overflow-hidden lg:sticky lg:top-28">
+                    <Picture image={photo} fill cropTo={4 / 5} sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-top" />
+                  </div>
                   <div>
-                    <p className="font-display text-lg text-ink-900">{DOCTOR.name}</p>
-                    <p className="text-sm text-grey-600">{DOCTOR.role}</p>
+                    {g.heading ? (
+                      <h2 className="uppercase text-white">
+                        <InlineText nodes={g.heading.children} />
+                      </h2>
+                    ) : null}
+                    <MarkdownBlocks blocks={blocksOf(g)} className={`mt-4 ${ON_OLIVE}`} />
                   </div>
                 </div>
-                <ul className="mt-4 space-y-2 text-sm text-grey-700">
-                  {DOCTOR.highlights.slice(0, 3).map((h) => (
-                    <li key={h} className="flex gap-2">
-                      <Icon.check className="mt-0.5 h-4 w-4 shrink-0 text-olive-600" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-                <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-5 w-full">
-                  Request an appointment
-                </a>
-                <a href={`tel:${site.phone.tel}`} className="btn mt-2 w-full border border-olive-600 text-olive-700 hover:bg-olive-100">
-                  <Icon.phone className="h-4 w-4" /> {site.phone.display}
-                </a>
-              </div>
-              <GuideMenu groups={sections} className="rounded-lg p-6 ring-1 ring-ink-900/10" />
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      {/* 4. Real Google reviews, on this page's subject first */}
-      <section className="bg-sand-100 py-14 sm:py-20" aria-labelledby="reviews-heading">
-        <div className="container-x">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 id="reviews-heading" className={H2}>
-              What patients say about <em>Dr. Lavi</em>
-            </h2>
-            <RatingBadge />
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {reviews.map((r) => (
-              <ReviewCard key={r.name} r={r} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Questions: the service pages' accordion */}
-      {faq && (
-        <section className="bg-warm py-14 sm:py-20" aria-labelledby={faq.heading?.id}>
-          <div className="container-x">
-            <div className="mx-auto max-w-[44rem]">
-              {faq.heading && (
-                <h2 id={faq.heading.id} className={`${H2} text-center`}>
-                  {inlineText(faq.heading.children)}
-                </h2>
+              ) : (
+                <div className="max-w-3xl">
+                  {g.heading ? (
+                    <h2 className={olive ? "uppercase text-white" : "uppercase"}>
+                      <InlineText nodes={g.heading.children} />
+                    </h2>
+                  ) : null}
+                  <MarkdownBlocks blocks={blocksOf(g)} className={olive ? `mt-4 ${ON_OLIVE}` : "mt-4 text-grey-700"} />
+                </div>
               )}
-              <div className="mt-8">
-                <FaqList g={faq} />
-              </div>
+            </Container>
+          </Section>
+        );
+      })}
+
+      {/* 4. Full-width photo with the call to action */}
+      <section className="on-dark relative isolate flex min-h-[460px] items-center overflow-hidden text-white sm:min-h-[600px]">
+        <Picture image={CLIENT.treatmentRoomDoors} fill sizes="100vw" className="-z-20 object-cover" />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-olive-900/90 via-olive-900/60 to-olive-900/20" />
+        <Container className="w-full py-14">
+          <div className="max-w-2xl">
+            {book?.heading ? (
+              <>
+                <h2 className="uppercase text-white">
+                  <InlineText nodes={book.heading.children} />
+                </h2>
+                {book.blocks.length > 0 && <MarkdownBlocks blocks={book.blocks} className={`mt-3 ${ON_OLIVE}`} />}
+              </>
+            ) : (
+              <>
+                <h2 className="uppercase text-white">Want to talk it through?</h2>
+                <p className="mt-3 text-white/90">Your first visit is an exam and a conversation about your options with our team.</p>
+              </>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-light">
+                Request an appointment
+              </a>
+              <a href={`tel:${site.phone.tel}`} className="btn border border-white text-white hover:bg-white hover:text-olive-900">
+                {site.phone.display}
+              </a>
             </div>
           </div>
-        </section>
-      )}
-
-      {/* 6. Related services and the author */}
-      <section className="bg-warm pb-14 sm:pb-20" aria-labelledby="related-services">
-        <div className="container-x space-y-14">
-          {related.length > 0 && (
-            <div>
-              <h2 id="related-services" className={H2}>Related services</h2>
-              <div className="mt-6">
-                <ServiceCards services={related} avoid={hero.src} />
-              </div>
-            </div>
-          )}
-          <AuthorBox className="max-w-[52rem]" />
-        </div>
+        </Container>
       </section>
 
-      {/* 7. Book or call */}
-      <BookBand book={book} />
+      {/* 5. Frequently asked questions: the service pages' plain accordion */}
+      {faq && (
+        <Section id="questions" className="scroll-mt-28 bg-warm">
+          <Container>
+            <div className="text-center">
+              {faq.heading ? (
+                <h2 className="uppercase">
+                  <InlineText nodes={faq.heading.children} />
+                </h2>
+              ) : null}
+              {faqLead(faq.blocks).length > 0 && <MarkdownBlocks blocks={faqLead(faq.blocks)} className="mt-2 text-grey-700" />}
+            </div>
+            <div className="mx-auto mt-10 max-w-4xl">
+              {faqEntries(faq.blocks).map((f, i) => (
+                <details key={f.q.id + i} className="faq-item group" name="faq" open={i === 0 || undefined}>
+                  <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-6 py-3 text-left text-xl font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                    <span id={f.q.id}>
+                      <InlineText nodes={f.q.children} />
+                    </span>
+                    <span aria-hidden="true" className="shrink-0 text-2xl font-light leading-none">
+                      <span className="group-open:hidden">+</span>
+                      <span className="hidden group-open:inline">−</span>
+                    </span>
+                  </summary>
+                  <div className="faq-answer pb-4 pl-4 text-grey-700">
+                    <MarkdownBlocks blocks={f.a} />
+                  </div>
+                </details>
+              ))}
+            </div>
+          </Container>
+        </Section>
+      )}
 
       <PageData page={page} crumbs={crumbs} faq={faq} extra={extra} />
     </article>
