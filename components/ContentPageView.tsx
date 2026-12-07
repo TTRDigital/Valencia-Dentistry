@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ContentPage, SiteImage } from "@/lib/types";
 import { getServices } from "@/lib/content";
-import { faqEntries, faqLead, groupSections, relatedServices, withoutRepeatedTitle, type PageGroup } from "@/lib/content/page-layout";
+import { faqEntries, faqLead, groupSections, relatedServices, TTR_DESIGN, withoutRepeatedTitle, type PageGroup } from "@/lib/content/page-layout";
 import { parseMarkdown } from "@/lib/markdown";
 import { breadcrumbNode, graph, JsonLd, webPageNode } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -48,7 +48,7 @@ export async function ContentPageView({ page }: { page: ContentPage }) {
   const faq = groups.find((g) => g.kind === "faq");
 
   return (
-    <article>
+    <article data-ttr-design={TTR_DESIGN}>
       <div className="reading-progress" aria-hidden="true" />
 
       {/* 1. The service pages' photo banner with the H1 and the call to book */}

@@ -6,6 +6,14 @@ import { inlineText, type Block } from "../markdown.ts";
  * blocks and pick existing service pages to link to. No words are added.
  */
 
+/**
+ * Design marker for TTR OS's design gate: set only on the outermost element of
+ * the TTR OS page template (components/ContentPageView.tsx), never elsewhere.
+ * It sits on the template's wrapper, not <body>, because <body> is in the
+ * shared root layout used by every page.
+ */
+export const TTR_DESIGN = "valencia-v1";
+
 export type PageGroup = {
   /** The section's H2 (absent for the text before the first H2). */
   heading?: Extract<Block, { t: "heading" }>;
