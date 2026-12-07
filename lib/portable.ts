@@ -60,10 +60,41 @@ function spanMd(block: Extract<PtBlock, { _type: "block" }>): string {
     .join("");
 }
 
-export function toMarkdown(blocks: PtBlock[]): string {
+/** Keys that never hold reader-facing text in an unknown block (references, links, styling, keys). */
+const NOT_TEXT = new Set(["href", "url", "src", "asset", "style", "listItem", "level", "marks", "markDefs", "crop", "hotspot", "focus"]);
+
+/** The reader-facing text inside a block type this site does not know, in document order. */
+export function unknownBlockText(node: unknown): string[] {
+  if (typeof node === "string") return node.trim() && !/^(https?:|\/|#)/.test(node.trim()) ? [node.trim()] : [];
+  if (Array.isArray(node)) return node.flatMap(unknownBlockText);
+  if (!node || typeof node !== "object") return [];
+  const o = node as Record<string, unknown>;
+  // a nested Portable Text block: its spans make one line
+  if (o._type === "block" && Array.isArray(o.children)) {
+    const line = (o.children as { text?: unknown }[]).map((c) => (typeof c?.text === "string" ? c.text : "")).join("").trim();
+    return line ? [line] : [];
+  }
+  return Object.entries(o).filter(([k]) => !k.startsWith("_") && !NOT_TEXT.has(k)).flatMap(([, v]) => unknownBlockText(v));
+}
+
+export type ToMarkdownOptions = {
+  /** What to do with a block type other than text and tables: "text" shows its text as plain paragraphs; "skip" leaves it out. Either way it is reported. */
+  unknown?: "text" | "skip";
+  /** Called once per unknown block, with its type (for logging). */
+  onUnknown?: (type: string) => void;
+};
+
+export function toMarkdown(blocks: PtBlock[], opts: ToMarkdownOptions = {}): string {
   const lines: string[] = [];
   let i = 0;
   for (const b of blocks) {
+    if (b._type !== "block" && b._type !== "table") {
+      const type = String((b as { _type?: unknown })._type ?? "unknown");
+      opts.onUnknown?.(type);
+      if (opts.unknown === "text") for (const t of unknownBlockText(b)) lines.push(t, "");
+      i = 0;
+      continue;
+    }
     if (b._type === "table") {
       lines.push(`| ${b.rows[0]?.cells.join(" | ")} |`, `| ${b.rows[0]?.cells.map(() => "---").join(" | ")} |`, ...b.rows.slice(1).map((r) => `| ${r.cells.join(" | ")} |`), "");
       continue;
