@@ -33,7 +33,7 @@ export type ServiceCard = { title: string; text: string; image?: SiteImage };
 
 /**
  * Service page content in the Ideal Dental Solutions structure, filled from
- * the original Valencia Smile Expert page text (scripts/build-services.ts).
+ * the previous website's page text (scripts/build-services.ts).
  */
 export type Service = {
   slug: string;

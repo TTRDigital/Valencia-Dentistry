@@ -1,5 +1,5 @@
 /**
- * Builds content/services/<slug>.json from the original Valencia Smile Expert
+ * Builds content/services/<slug>.json from the previous website's
  * service pages (the crawl's extracted markdown), keeping the live site's
  * wording, with the dentist's name updated, in the Ideal Dental Solutions
  * page structure. Photos: only the practice's own (public/images/client, see docs/image-audit.md):

@@ -49,7 +49,7 @@ export function buildMetadata(m: PageMeta): Metadata {
 
 export const IDS = {
   dentist: `${SITE_URL}/#dentist`,
-  person: `${SITE_URL}/#dr-neda-moezzi`,
+  person: `${SITE_URL}/#dr-nuriel-lavi`,
   website: `${SITE_URL}/#website`,
 };
 
