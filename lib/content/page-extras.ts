@@ -13,7 +13,8 @@ export const DOCTOR = {
   role: "Dentist and practice owner",
   href: "/about/",
   photo: CLIENT.drHeadshot,
-  portrait: CLIENT.drLoupes,
+  /** Framed tall in the banner: focus higher so the head is never cut. */
+  portrait: { ...CLIENT.drLoupes, focus: "center 12%" },
   /** content/people.json, first two lines. */
   bio: [
     "Dr. Lavi's dentistry is renowned for its excellence in both clinical care and patient management. With a wealth of experience, Beverly Hills training and a passion for precision, Dr. Lavi delivers exceptional dental treatments tailored to each patient's unique needs.",

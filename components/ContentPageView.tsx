@@ -1,27 +1,40 @@
-import type { ContentPage, SiteImage } from "@/lib/types";
+import type { ContentPage } from "@/lib/types";
 import { getServices } from "@/lib/content";
-import { groupSections, relatedServices, TTR_DESIGN, withoutRepeatedTitle } from "@/lib/content/page-layout";
+import { groupSections, relatedServices, TTR_DESIGN, withoutRepeatedTitle, type PageGroup } from "@/lib/content/page-layout";
 import { DOCTOR, SECTION_PHOTOS, reviewsFor } from "@/lib/content/page-extras";
 import { inlineText, parseMarkdown } from "@/lib/markdown";
 import { CLIENT } from "@/lib/clientPhotos";
-import { site } from "@/lib/site";
+import { site, fullAddress } from "@/lib/site";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Picture } from "@/components/ui/Picture";
 import { Icon } from "@/components/ui/Icons";
-import { TrustRow } from "@/components/sections/Hero";
-import { AnswerCard, AuthorBox, BookBand, BookButtons, Byline, FaqList, Framed, GuideMenu, H2, PageData, RatingBadge, ReviewCard, ServiceCards, TextSection } from "@/components/content/Parts";
+import { AnswerCard, AuthorBox, BookBand, BookButtons, Byline, FaqList, Framed, H2, PageData, RatingBadge, ReviewCard, ServiceCards, Stars, TextSection } from "@/components/content/Parts";
 
 /**
- * A new page made in Sanity (type "contentPage", written by TTR OS). TTR-3659, direction A: "Dr. Lavi's guide".
- * The service pages' full-width office photo banner, now with Dr. Lavi's byline and the call to book; the trust
- * row; the text in a calm reading column beside a sticky card with Dr. Lavi and the guide menu, with the
- * practice's own photos between sections; real Google reviews on the page's subject; the FAQ accordion; related
- * services with photos; the author box; and the olive band to book or call with the address and hours.
- * No words are added to the page's text. Extra JSON-LD goes through JsonLd, which strips every rating and review.
+ * A new page made in Sanity (type "contentPage", written by TTR OS). TTR-3659, direction B: "Visit with Dr. Lavi".
+ * Doctor first: a light banner with the title, the Google rating, Dr. Lavi's byline and the call to book beside
+ * his portrait; the short answer beside what the site says about him; the text in rows beside framed photos of
+ * the office; a featured Google review on the page's subject; the visit (address, hours, areas served); the FAQ;
+ * related services; the author box; and the olive band to book or call. No words are added to the page's text.
  */
 
-/** A photo before every third section (the 2nd, 5th, 8th...). */
-const PHOTO_EVERY = 3;
+const MAX_PHOTOS = 4;
+const MIN_CHARS_FOR_PHOTO = 500;
+
+const groupChars = (g: PageGroup) => g.blocks.reduce((n, b) => n + ("children" in b ? inlineText(b.children).length : b.t === "list" ? b.items.reduce((m, i) => m + inlineText(i).length, 0) : 0), 0);
+
+/** Which sections get a photo beside them: every other one with enough text, never the last, at most MAX_PHOTOS. */
+function photoSlots(groups: PageGroup[]): Set<number> {
+  const out = new Set<number>();
+  let last = -2;
+  groups.forEach((g, i) => {
+    if (out.size < MAX_PHOTOS && i - last >= 2 && i < groups.length - 1 && groupChars(g) >= MIN_CHARS_FOR_PHOTO) {
+      out.add(i);
+      last = i;
+    }
+  });
+  return out;
+}
 
 export async function ContentPageView({ page }: { page: ContentPage }) {
   const crumbs = [{ name: "Home", path: "/" }, { name: page.title, path: page.path }];
@@ -29,144 +42,169 @@ export async function ContentPageView({ page }: { page: ContentPage }) {
 
   const services = await getServices();
   const related = relatedServices(page, services);
-  // Banner: the page's own photo, else a treatment room (the practice's own photo, never a stock picture).
-  const hero: SiteImage = page.image ?? CLIENT.treatmentRoom;
 
   const groups = groupSections(withoutRepeatedTitle(parseMarkdown(page.body), page.title));
   const book = groups.find((g) => g.kind === "book");
   const opening = groups[0] && !groups[0].heading ? groups[0] : undefined;
   const sections = groups.filter((g) => g !== opening && g !== book && g.kind === "text");
   const faq = groups.find((g) => g.kind === "faq");
-  const reviews = reviewsFor(page, 3);
-  // The banner photo is not shown again lower down.
-  const photos = SECTION_PHOTOS.filter((p) => p.src !== hero.src);
+  const [featured, ...more] = reviewsFor(page, 3);
+  const slots = photoSlots(sections);
+  // The visit block shows the reception, so the rows use the rooms and hallways.
+  const photos = (page.image ? [page.image, ...SECTION_PHOTOS] : SECTION_PHOTOS).filter((p) => p.src !== CLIENT.reception.src);
+  let n = 0;
 
   return (
-    <article data-ttr-design={TTR_DESIGN} data-ttr-direction="a">
+    <article data-ttr-design={TTR_DESIGN} data-ttr-direction="b">
       <div className="reading-progress" aria-hidden="true" />
 
-      {/* 1. The service pages' photo banner, with Dr. Lavi's byline and the call to book */}
-      <section data-hero="dark" className="on-dark relative isolate overflow-hidden bg-olive-900 text-white lg:flex lg:min-h-[560px] lg:items-end" aria-labelledby="hero-heading">
-        <div data-hero-media className="relative aspect-[16/10] w-full lg:absolute lg:inset-0 lg:-z-20 lg:aspect-auto">
-          <Picture image={hero} fill priority sizes="100vw" className="object-cover object-[50%_60%]" />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-olive-900 lg:hidden" />
-        </div>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 hidden lg:block lg:bg-[linear-gradient(90deg,rgba(91,107,90,0.95)_0%,rgba(91,107,90,0.75)_40%,rgba(91,107,90,0)_70%)]" />
-        <div className="container-x w-full pb-10 pt-4 lg:pb-16 lg:pt-28">
-          <div className="max-w-[36rem]">
-            <div className="mb-5">
-              <Breadcrumbs items={crumbs} light />
+      {/* 1. Banner: title, rating, byline and the call to book beside Dr. Lavi's portrait */}
+      <section className="bg-sand-100 pb-12 pt-6 sm:pb-16 lg:pt-12" aria-labelledby="hero-heading">
+        <div className="container-x grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+          <div className="min-w-0">
+            <Breadcrumbs items={crumbs} />
+            <h1 id="hero-heading" className="mt-5 text-5xl text-ink-900">{page.title}</h1>
+            {page.intro && <p className="mt-3 text-grey-700">{page.intro}</p>}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Byline />
+              <RatingBadge />
             </div>
-            <h1 id="hero-heading" className="text-5xl text-white">{page.title}</h1>
-            {page.intro && <p className="mt-3 text-white/85">{page.intro}</p>}
-            <div className="mt-6">
-              <Byline light />
-            </div>
-            <BookButtons light className="mt-6" />
+            <BookButtons className="mt-7" />
+          </div>
+          <div className="relative mx-auto w-full min-w-0 max-w-[26rem] lg:max-w-none">
+            <Framed image={DOCTOR.portrait} priority sizes="(min-width: 1024px) 480px, 90vw" aspect="aspect-[4/5]" />
+            <ul className="absolute -bottom-5 left-4 right-4 rounded-lg bg-white p-4 text-sm text-grey-700 shadow-[0_12px_40px_rgb(20_20_20/0.12)] sm:left-auto sm:right-6 sm:w-72">
+              {DOCTOR.highlights.slice(0, 3).map((h) => (
+                <li key={h} className="flex gap-2 py-0.5">
+                  <Icon.check className="mt-0.5 h-4 w-4 shrink-0 text-olive-600" />
+                  {h}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* 2. Trust row */}
-      <div className="border-b hairline bg-sand-50">
-        <div className="container-x py-4">
-          <TrustRow className="justify-center" />
+      {/* 2. The short answer */}
+      {opening && (
+        <div className="bg-warm pt-14 sm:pt-20">
+          <div className="container-x">
+            <AnswerCard blocks={opening.blocks} className="max-w-[52rem]" />
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* 3. The text beside Dr. Lavi and the guide menu */}
+      {/* 3. The text in rows, some beside photos of the office */}
       <section className="bg-warm py-14 sm:py-20">
-        <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
-          <div className="min-w-0 max-w-[44rem]">
-            {opening && <AnswerCard blocks={opening.blocks} className="mb-12" />}
-            <div className="space-y-12 sm:space-y-14">
-              {sections.map((g, i) => (
-                <div key={i} className="space-y-12 sm:space-y-14">
-                  {i % PHOTO_EVERY === 1 && i < sections.length - 1 && (
-                    <Framed image={photos[Math.floor(i / PHOTO_EVERY) % photos.length]} sizes="(min-width: 1024px) 700px, 100vw" aspect="aspect-[16/10]" />
-                  )}
-                  <TextSection g={g} />
+        <div className="container-x space-y-14 sm:space-y-20">
+          {sections.map((g, i) => {
+            if (!slots.has(i)) return <TextSection key={i} g={g} className="max-w-[46rem]" />;
+            const right = n % 2 === 0;
+            const img = photos[n++ % photos.length];
+            return (
+              <div key={i} className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-14">
+                <TextSection g={g} className={right ? "" : "lg:order-2"} />
+                <Framed image={img} sizes="(min-width: 1024px) 520px, 100vw" className={`lg:sticky lg:top-28 ${right ? "" : "lg:order-1"}`} />
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. A featured Google review on this page's subject, and two more */}
+      <section className="bg-sand-100 py-14 sm:py-20" aria-labelledby="reviews-heading">
+        <div className="container-x">
+          <h2 id="reviews-heading" className={H2}>
+            What patients say about <em>Dr. Lavi</em>
+          </h2>
+          <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            {featured && (
+              <figure className="on-dark flex flex-col justify-between rounded-lg bg-olive-900 p-7 text-white sm:p-10">
+                <div>
+                  <Stars className="h-5 w-5" />
+                  <blockquote className="mt-5 font-display text-2xl leading-snug text-white sm:text-[1.75rem]">“{featured.text}”</blockquote>
                 </div>
+                <figcaption className="mt-6 text-sm text-white/80">
+                  <span className="font-semibold text-white">{featured.name}</span> · Google review
+                </figcaption>
+              </figure>
+            )}
+            <div className="grid gap-5">
+              {more.map((r) => (
+                <ReviewCard key={r.name} r={r} />
               ))}
             </div>
           </div>
-
-          <aside className="hidden lg:block">
-            <div className="sticky top-28 space-y-5">
-              <div className="card p-6">
-                <div className="flex items-center gap-3">
-                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
-                    <Picture image={DOCTOR.photo} fill sizes="64px" className="object-cover" />
-                  </span>
-                  <div>
-                    <p className="font-display text-lg text-ink-900">{DOCTOR.name}</p>
-                    <p className="text-sm text-grey-600">{DOCTOR.role}</p>
-                  </div>
-                </div>
-                <ul className="mt-4 space-y-2 text-sm text-grey-700">
-                  {DOCTOR.highlights.slice(0, 3).map((h) => (
-                    <li key={h} className="flex gap-2">
-                      <Icon.check className="mt-0.5 h-4 w-4 shrink-0 text-olive-600" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-                <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-5 w-full">
-                  Request an appointment
-                </a>
-                <a href={`tel:${site.phone.tel}`} className="btn mt-2 w-full border border-olive-600 text-olive-700 hover:bg-olive-100">
-                  <Icon.phone className="h-4 w-4" /> {site.phone.display}
-                </a>
-              </div>
-              <GuideMenu groups={sections} className="rounded-lg p-6 ring-1 ring-ink-900/10" />
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      {/* 4. Real Google reviews, on this page's subject first */}
-      <section className="bg-sand-100 py-14 sm:py-20" aria-labelledby="reviews-heading">
-        <div className="container-x">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <h2 id="reviews-heading" className={H2}>
-              What patients say about <em>Dr. Lavi</em>
-            </h2>
+          <div className="mt-6">
             <RatingBadge />
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {reviews.map((r) => (
-              <ReviewCard key={r.name} r={r} />
-            ))}
+        </div>
+      </section>
+
+      {/* 5. The visit: the office, address, hours and the areas it serves */}
+      <section className="bg-warm py-14 sm:py-20" aria-labelledby="visit-heading">
+        <div className="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <Framed image={CLIENT.reception} sizes="(min-width: 1024px) 560px, 100vw" aspect="aspect-[4/3]" />
+          <div>
+            <h2 id="visit-heading" className={H2}>
+              Visit <em>{site.name}</em>
+            </h2>
+            <ul className="mt-6 space-y-4 text-grey-700">
+              <li className="flex gap-3">
+                <Icon.pin className="mt-1 h-5 w-5 shrink-0 text-olive-600" />
+                <a href={site.directionsUrl} target="_blank" rel="noopener noreferrer" className="text-grey-700 no-underline hover:text-olive-700">
+                  {fullAddress}
+                </a>
+              </li>
+              <li className="flex gap-3">
+                <Icon.clock className="mt-1 h-5 w-5 shrink-0 text-olive-600" />
+                <span>{site.hours.map((h) => `${h.days}: ${h.label}`).join(" · ")}</span>
+              </li>
+              <li className="flex gap-3">
+                <Icon.shield className="mt-1 h-5 w-5 shrink-0 text-olive-600" />
+                <span>{site.payment}</span>
+              </li>
+            </ul>
+            <p className="eyebrow mt-8">Areas we serve</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {site.areas.map((a) => (
+                <li key={a} className="rounded-full bg-sand-100 px-3 py-1 text-sm text-grey-700">
+                  {a}
+                </li>
+              ))}
+            </ul>
+            <BookButtons className="mt-8" />
           </div>
         </div>
       </section>
 
-      {/* 5. Questions: the service pages' accordion */}
+      {/* 6. Questions beside the byline */}
       {faq && (
-        <section className="bg-warm py-14 sm:py-20" aria-labelledby={faq.heading?.id}>
-          <div className="container-x">
-            <div className="mx-auto max-w-[44rem]">
+        <section className="border-t hairline bg-warm py-14 sm:py-20" aria-labelledby={faq.heading?.id}>
+          <div className="container-x grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-16">
+            <div>
               {faq.heading && (
-                <h2 id={faq.heading.id} className={`${H2} text-center`}>
+                <h2 id={faq.heading.id} className={H2}>
                   {inlineText(faq.heading.children)}
                 </h2>
               )}
-              <div className="mt-8">
-                <FaqList g={faq} />
+              <div className="mt-6 hidden lg:block">
+                <Byline />
               </div>
             </div>
+            <FaqList g={faq} />
           </div>
         </section>
       )}
 
-      {/* 6. Related services and the author */}
+      {/* 7. Related services and the author */}
       <section className="bg-warm pb-14 sm:pb-20" aria-labelledby="related-services">
         <div className="container-x space-y-14">
           {related.length > 0 && (
             <div>
               <h2 id="related-services" className={H2}>Related services</h2>
               <div className="mt-6">
-                <ServiceCards services={related} avoid={hero.src} />
+                <ServiceCards services={related} avoid={CLIENT.reception.src} />
               </div>
             </div>
           )}
@@ -174,7 +212,7 @@ export async function ContentPageView({ page }: { page: ContentPage }) {
         </div>
       </section>
 
-      {/* 7. Book or call */}
+      {/* 8. Book or call */}
       <BookBand book={book} />
 
       <PageData page={page} crumbs={crumbs} faq={faq} extra={extra} />
