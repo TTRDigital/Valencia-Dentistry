@@ -236,7 +236,8 @@ export const beforeAfterCase = defineType({
   ],
 });
 
-export const faq = defineType({ name: "faq", title: "FAQ", type: "document", fields: [defineField({ name: "q", type: "string" }), defineField({ name: "a", type: "text" }), defineField({ name: "topic", type: "string" })], preview: { select: { title: "q" } } });
+/** FAQ library entry. Named faqEntry because "faq" is the FAQ accordion page section (sections.ts); two types with one name stop the Studio from loading. */
+export const faq = defineType({ name: "faqEntry", title: "FAQ", type: "document", fields: [defineField({ name: "q", type: "string" }), defineField({ name: "a", type: "text" }), defineField({ name: "topic", type: "string" })], preview: { select: { title: "q" } } });
 
 export const legalPage = defineType({
   name: "legalPage",
