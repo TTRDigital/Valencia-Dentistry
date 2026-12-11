@@ -5,6 +5,7 @@ import { faqEntries, type PageGroup } from "@/lib/content/page-layout";
 import { DOCTOR, anchorOf, listify, type Review } from "@/lib/content/page-extras";
 import { CARD_PHOTOS } from "@/lib/clientPhotos";
 import { site, fullAddress, absoluteUrl } from "@/lib/site";
+import { getRating } from "@/lib/reviews-feed";
 import { graph, JsonLd, IDS, breadcrumbNode, webPageNode } from "@/lib/seo";
 import { InlineText, MarkdownBlocks } from "@/components/blocks/Markdown";
 import { Picture } from "@/components/ui/Picture";
@@ -127,12 +128,13 @@ export function ReviewCard({ r, className }: { r: Review; className?: string }) 
 }
 
 /** The practice's Google rating, as the site already shows it. */
-export function RatingBadge({ light }: { light?: boolean }) {
+export async function RatingBadge({ light }: { light?: boolean }) {
+  const rating = await getRating();
   return (
     <div className={cn("inline-flex items-center gap-3 rounded-full px-4 py-2 text-sm", light ? "bg-white/10 text-white ring-1 ring-white/25" : "bg-white text-ink-900 shadow-[0_0_0_1px_rgb(20_20_20/0.06)]")}>
       <Icon.google className="h-5 w-5" />
       <span>
-        <strong className="font-semibold">{site.rating.value}</strong> on Google · {site.rating.count} reviews
+        <strong className="font-semibold">{rating.value}</strong> on Google · {rating.count} reviews
       </span>
     </div>
   );
