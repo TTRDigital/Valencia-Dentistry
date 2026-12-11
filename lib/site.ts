@@ -30,7 +30,7 @@ export const site = {
   timeZone: "America/Los_Angeles",
   newPatients: { headline: "New patients welcome", detail: "Your first visit includes a comprehensive exam and digital X-rays" },
   offer: { name: "Free Invisalign consultation", href: "/new-patient-offer/" },
-  rating: { value: 4.9, count: 180, source: "Google" },
+  rating: { value: 4.9, count: 205, source: "Google" },
   social: {
     facebook: "https://www.facebook.com/iHeartDDS1/",
     instagram: "https://www.instagram.com/Valenciasmileexpert/",
