@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { HeroSection } from "@/lib/types";
-import { site } from "@/lib/site";
+import { getRating } from "@/lib/reviews-feed";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { Picture } from "@/components/ui/Picture";
@@ -8,9 +8,10 @@ import { TypeLoop } from "@/components/ui/TypeLoop";
 import { Icon } from "@/components/ui/Icons";
 import { cn } from "@/lib/utils";
 
-export function TrustRow({ className, light }: { className?: string; light?: boolean }) {
+export async function TrustRow({ className, light }: { className?: string; light?: boolean }) {
+  const rating = await getRating();
   const items = [
-    { I: Icon.google, text: <><strong className="font-semibold">{site.rating.value}</strong> on Google · {site.rating.count} reviews</> },
+    { I: Icon.google, text: <><strong className="font-semibold">{rating.value}</strong> on Google · {rating.count} reviews</> },
     { I: Icon.shield, text: <>Cash and most PPO plans accepted</> },
     { I: Icon.user, text: <><strong className="font-semibold">New patients</strong> welcome</> },
   ];
@@ -39,7 +40,8 @@ export function StagedHeading({ text, accent = 2 }: { text: string; accent?: num
   );
 }
 
-export function Hero({ s, crumbs }: { s: HeroSection; crumbs?: { name: string; path: string }[] }) {
+export async function Hero({ s, crumbs }: { s: HeroSection; crumbs?: { name: string; path: string }[] }) {
+  const rating = await getRating();
   if (s.variant === "home") {
     // Dr. Lavi's outdoor photo edge to edge, words low on the left over the glass (clear of his face).
     // "The Art of" stays, the rest of the line types itself (Agoura Hills style). Phones: photo first, words below on olive.
@@ -55,7 +57,7 @@ export function Hero({ s, crumbs }: { s: HeroSection; crumbs?: { name: string; p
         <div className="container-x w-full pb-10 pt-2 lg:pb-24">
           <div className="hero-stage lg:max-w-[30rem]">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm text-white/90 ring-1 ring-white/25" data-stage="0">
-              <span className="text-amber-300" aria-hidden="true">★★★★★</span> {site.rating.value} · {site.rating.count} Google reviews
+              <span className="text-amber-300" aria-hidden="true">★★★★★</span> {rating.value} · {rating.count} Google reviews
             </p>
             <h1 id="hero-heading" className="text-5xl text-white">
               {s.heading}

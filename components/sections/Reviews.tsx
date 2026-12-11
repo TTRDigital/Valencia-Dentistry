@@ -1,6 +1,7 @@
 import type { ReviewsSection, Testimonial } from "@/lib/types";
 import { getTestimonials } from "@/lib/content";
 import { site } from "@/lib/site";
+import { getRating, getFeedReviews } from "@/lib/reviews-feed";
 import { Icon } from "@/components/ui/Icons";
 import { Container, Section } from "@/components/ui/Section";
 import { RichHeading } from "@/components/rich/Blocks";
@@ -14,7 +15,10 @@ export function Stars({ n = 5, className = "h-4 w-4" }: { n?: number; className?
 }
 
 export async function Reviews({ s }: { s: ReviewsSection }) {
-  const all = await getTestimonials();
+  const [saved, fresh, rating] = await Promise.all([getTestimonials(), getFeedReviews(), getRating()]);
+  // Newest Google reviews first, then the ones saved with the site; the same person only once.
+  const seen = new Set<string>();
+  const all = [...fresh, ...saved].filter((t) => { const k = t.author.trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
   const items: Testimonial[] = s.ids?.length ? s.ids.map((id) => all.find((t) => t.id === id)).filter((t): t is Testimonial => !!t) : all;
   // Enough cards to fill a wide screen; the ticker loops through two copies of this row.
   const row = Array.from({ length: Math.max(1, Math.ceil(6 / Math.max(items.length, 1))) }, () => items).flat();
@@ -38,8 +42,8 @@ export async function Reviews({ s }: { s: ReviewsSection }) {
           <div className="flex shrink-0 items-center gap-4 rounded-lg bg-white p-5 shadow-[0_0_0_1px_rgb(20_20_20/0.06)]">
             <Icon.google className="h-10 w-10" />
             <div>
-              <p className="flex items-center gap-2 text-3xl font-semibold text-ink-900">{site.rating.value} <Stars className="h-4 w-4" /></p>
-              <p className="text-sm text-grey-700">{site.rating.count} Google reviews</p>
+              <p className="flex items-center gap-2 text-3xl font-semibold text-ink-900">{rating.value} <Stars className="h-4 w-4" /></p>
+              <p className="text-sm text-grey-700">{rating.count} Google reviews</p>
             </div>
           </div>
         </div>

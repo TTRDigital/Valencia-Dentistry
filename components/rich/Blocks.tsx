@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { site } from "@/lib/site";
+import { getRating } from "@/lib/reviews-feed";
 import { getServices } from "@/lib/content";
 import type { SiteImage, Testimonial } from "@/lib/types";
 import { CountUp } from "@/components/motion/CountUp";
@@ -22,9 +23,10 @@ export function Watermark({ className, light }: { className?: string; light?: bo
 /** Practice facts as a band of large numbers (count up once in view) with a short label each. */
 export async function StatBand({ dark, className }: { dark?: boolean; className?: string }) {
   const treatments = (await getServices()).length;
+  const rating = await getRating();
   const items: { value: ReactNode; label: string; icon: ReactNode }[] = [
-    { value: <><CountUp value={site.rating.value} decimals={1} /><Icon.star className="ml-1.5 inline h-6 w-6 -translate-y-1 text-amber-400" /></>, label: "Google rating", icon: <Icon.google className="h-5 w-5" /> },
-    { value: <CountUp value={site.rating.count} />, label: "Google reviews from local patients", icon: <Icon.heart className="h-5 w-5" /> },
+    { value: <><CountUp value={rating.value} decimals={1} /><Icon.star className="ml-1.5 inline h-6 w-6 -translate-y-1 text-amber-400" /></>, label: "Google rating", icon: <Icon.google className="h-5 w-5" /> },
+    { value: <CountUp value={rating.count} />, label: "Google reviews from local patients", icon: <Icon.heart className="h-5 w-5" /> },
     { value: <CountUp value={treatments} />, label: "Treatments under one roof", icon: <Icon.tooth className="h-5 w-5" /> },
     { value: "PPO", label: "Cash and most PPO plans accepted, benefits checked for you", icon: <Icon.shield className="h-5 w-5" /> },
   ];
