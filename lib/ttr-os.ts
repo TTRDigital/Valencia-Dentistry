@@ -7,7 +7,7 @@ export const TTR_OS_FORM_URL = "https://portal.ttrdigitalmarketing.com/api/site/
 // Public site key: it already ships to every visitor in the TTR OS tracker tag.
 export const TTR_OS_PUBLIC_SITE_KEY = "Sb6ar7iYfoIg6TakR5qtbA";
 
-export const TTR_OS_FIELDS = ["first_name", "last_name", "name", "phone", "email", "service", "preferred_time", "message", "consent"] as const;
+export const TTR_OS_FIELDS = ["first_name", "last_name", "name", "phone", "email", "service", "preferred_time", "message", "consent", "spam_check"] as const;
 
 export type TtrOsInput = {
   siteKey?: string;
