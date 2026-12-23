@@ -12,7 +12,7 @@ const TIMES = ["Morning (8am – 11am)", "Midday (11am – 2pm)", "Afternoon (2p
 /**
  * Native appointment/contact form: accessible labels, inline validation,
  * honeypot + time from page load, optional Turnstile. Works without JavaScript
- * (plain POST to /api/lead/ → redirect to /thank-you/, or back here to #not-sent).
+ * (plain POST to /api/lead/ → redirect to /thank-you/, or /appointment/#not-sent if refused).
  */
 export function LeadForm({ formName = "Appointment request", compact, services = true, className }: { formName?: string; compact?: boolean; services?: boolean; className?: string }) {
   const id = useId();
@@ -20,14 +20,12 @@ export function LeadForm({ formName = "Appointment request", compact, services =
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [serverMsg, setServerMsg] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
-  const openedAt = useRef<number | null>(null);
   const pageRef = useRef<HTMLInputElement>(null);
   const utmRef = useRef<HTMLDivElement>(null);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   // Render-time values written straight into hidden inputs (works for no-JS submissions too).
   useEffect(() => {
-    openedAt.current = performance.now(); // a stopwatch: the visitor's clock may be wrong
     if (pageRef.current) pageRef.current.value = window.location.href;
     // Sent before this script was ready and refused: the page's own scripts cut short the browser's scroll to the notice.
     if (window.location.hash === "#not-sent") document.getElementById("not-sent")?.scrollIntoView({ block: "center", behavior: "instant" });
@@ -93,7 +91,7 @@ export function LeadForm({ formName = "Appointment request", compact, services =
     setServerMsg("");
     const body: Record<string, string> = {};
     for (const [k, v] of fd.entries()) body[k] = String(v);
-    if (openedAt.current != null) body._ms = String(Math.round(performance.now() - openedAt.current));
+    body._ms = String(Math.round(performance.now())); // since the page loaded, whatever the visitor's clock says
     try {
       const res = await fetch("/api/lead/", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; redirect?: string };
