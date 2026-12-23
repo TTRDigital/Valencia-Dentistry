@@ -54,7 +54,8 @@ export const anchorOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-
 
 /**
  * The short lines right after a paragraph ending in ":" ("Here are some you might want to ask:") read as a list,
- * when there are two or more of them. A last line that sums up a list of three or more stays a paragraph.
+ * when there are two or more of them. A last line that sums up a list of three or more stays a paragraph: a long one,
+ * or a sentence that closes a list of questions.
  * Words are not changed; only how the lines are shown.
  */
 export function listify<B extends { t: string; children?: unknown[] }>(blocks: B[], text: (b: B) => string): (B | { t: "list"; ordered: false; items: unknown[][] })[] {
@@ -67,7 +68,9 @@ export function listify<B extends { t: string; children?: unknown[] }>(blocks: B
     let j = i + 1;
     while (j < blocks.length && isItem(blocks[j])) j++;
     let items = blocks.slice(i + 1, j);
-    if (j === blocks.length && items.length >= 3 && text(items[items.length - 1]).length > 90) items = items.slice(0, -1);
+    const closing = text(items[items.length - 1] ?? b).trim();
+    const afterQuestions = !closing.endsWith("?") && items.slice(0, -1).every((x) => text(x).trim().endsWith("?"));
+    if (j === blocks.length && items.length >= 3 && (closing.length > 90 || afterQuestions)) items = items.slice(0, -1);
     if (items.length >= 2) {
       out.push({ t: "list", ordered: false, items: items.map((x) => x.children ?? []) });
       i += items.length;

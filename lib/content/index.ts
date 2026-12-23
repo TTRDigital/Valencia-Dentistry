@@ -4,6 +4,7 @@ import { cache } from "react";
 import { sanityConfigured } from "@/sanity/env";
 import type { BeforeAfterCase, ContentPage, LegalPage, Navigation, Page, Person, Post, Service, Testimonial } from "../types";
 import { local } from "./local";
+import { withPhoto } from "./page-layout";
 import { isReserved } from "./reserved";
 import { fromSanity } from "./sanity";
 
@@ -78,7 +79,10 @@ async function collection<T>(name: keyof typeof local, fallback: () => T[]): Pro
 }
 
 export const getServices = cache(() => collection<Service>("services", local.services));
-export const getPosts = cache(() => collection<Post>("posts", local.posts));
+export const getPosts = cache(async (): Promise<Post[]> => {
+  const [posts, services] = await Promise.all([collection<Post>("posts", local.posts), getServices()]);
+  return posts.map((p) => withPhoto(p, services));
+});
 export const getPages = cache(() => collection<Page>("pages", local.pages));
 export const getLegalPages = cache(() => collection<LegalPage>("legal", local.legal));
 export const getPeople = cache(() => collection<Person>("people", local.people));

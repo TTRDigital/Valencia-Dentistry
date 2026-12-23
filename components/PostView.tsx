@@ -50,7 +50,7 @@ export async function PostView({ post }: { post: Post }) {
               </div>
             </div>
             <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-lg shadow-lift ring-1 ring-ink-900/5" style={{ aspectRatio: "3 / 2" }}>
+              <div className="relative overflow-hidden rounded-lg shadow-lift ring-1 ring-ink-900/5" style={{ aspectRatio: "3 / 2" }}>
                 <Picture image={{ src: post.image, alt: post.imageAlt }} priority sizes="(min-width: 1024px) 520px, 100vw" className="h-full w-full object-cover" />
               </div>
             </div>

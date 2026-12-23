@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { faqEntries, groupSections, relatedServices, withoutRepeatedTitle } from "./content/page-layout.ts";
+import { faqEntries, groupSections, relatedServices, withPhoto, withoutRepeatedTitle } from "./content/page-layout.ts";
 import { normalizeContentPage, normalizePost } from "./content/normalize.ts";
 import { inlineText, parseMarkdown, type Block } from "./markdown.ts";
 
-const services = readdirSync(new URL("../content/services/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(`../content/services/${f}`, import.meta.url), "utf8")) as { slug: string; name: string; path: string; parentPath: string });
+const services = readdirSync(new URL("../content/services/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(`../content/services/${f}`, import.meta.url), "utf8")) as { slug: string; name: string; path: string; parentPath: string; hero: { image?: { src: string; alt: string } } });
 const title = (b?: Block) => (b && b.t === "heading" ? inlineText(b.children) : "");
 const md = `Opening line.
 
@@ -87,4 +87,14 @@ test("a TTR OS page never loses a block: unknown block types show as plain text,
   assert.equal(logged.length, 4);
   assert.match(logged[0], /faqBlock.*shown as plain text/);
   assert.match(logged[2], /faqBlock.*not shown/);
+});
+
+test("a post without a photo gets the banner photo and alt text of the treatment it is about; a post's own photo stays", () => {
+  const post = (title: string, slug: string, image = "", imageAlt = "") => ({ title, slug, image, imageAlt });
+  const choose = post("How to Choose an Implant Dentist: Questions to Ask First", "how-to-choose-an-implant-dentist");
+  assert.deepEqual(withPhoto(choose, services), { ...choose, image: "/images/stock/implant-model.jpg", imageAlt: "Dental implant model: titanium post, abutment and crown" });
+  const own = post("Implants", "implants", "/images/stock/cbct-scanner.jpg", "Scanner");
+  assert.equal(withPhoto(own, services), own);
+  // no treatment photo to use: the practice's reception, never an empty frame
+  assert.match(withPhoto(choose, []).image, /reception/);
 });
