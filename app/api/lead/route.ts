@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { guard } from "@/lib/form-guard";
 import { deliverLead, verifyTurnstile } from "@/lib/lead";
 
 /**
  * Native form endpoint. Accepts JSON or form-encoded bodies. Spam protection:
- * honeypot field ("website"), time trap (form rendered < 3s before submit),
+ * honeypot field ("website") and time from page load (lib/form-guard.ts),
  * optional Cloudflare Turnstile. Answers { ok, redirect } for the client form
- * and redirects to /thank-you/ for no-JS submissions.
+ * and redirects to /thank-you/ for no-JS submissions. ok means that the request
+ * was passed on: a stopped one is never thanked.
  */
-const MIN_FILL_MS = 3000;
 const LABELS: Record<string, string> = {
   first_name: "First name",
   last_name: "Last name",
@@ -32,13 +33,14 @@ export async function POST(req: NextRequest) {
   const wantsJson = ct.includes("application/json") || req.headers.get("accept")?.includes("application/json");
   const reply = (ok: boolean, status: number, message: string) => {
     if (wantsJson) return NextResponse.json({ ok, message, redirect: "/thank-you/" }, { status });
-    return NextResponse.redirect(new URL(ok ? "/thank-you/" : "/appointment/?error=1", req.url), 303);
+    return NextResponse.redirect(new URL(ok ? "/thank-you/" : "/appointment/?error=1#not-sent", req.url), 303);
   };
 
-  // Spam checks (answer "ok" to bots so they stop retrying)
-  if (data.website) return reply(true, 200, "Thanks");
-  const rendered = Number(data._t || 0);
-  if (rendered && Date.now() - rendered < MIN_FILL_MS) return reply(true, 200, "Thanks");
+  const { stop, mark } = guard(data);
+  if (stop) {
+    console.warn("[lead] stopped: hidden field filled in; the sender was told to call");
+    return reply(false, 400, "Sorry, your request was not sent. Please call us and we'll help you right away.");
+  }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
   if (!(await verifyTurnstile(data["cf-turnstile-response"] || null, ip))) return reply(false, 400, "Verification failed. Please try again.");
 
@@ -53,6 +55,7 @@ export async function POST(req: NextRequest) {
 
   const fields: Record<string, string> = {};
   for (const [k, label] of Object.entries(LABELS)) if (data[k] != null && data[k] !== "") fields[label] = k === "consent" ? "Yes" : String(data[k]).trim();
+  if (mark) fields["Spam check"] = mark;
   const utm: Record<string, string> = {};
   for (const [k, v] of Object.entries(data)) if (/^utm_/i.test(k) && v) utm[k] = String(v).slice(0, 200);
 
@@ -60,7 +63,7 @@ export async function POST(req: NextRequest) {
     form: data._form || "Appointment request",
     page: data._page || req.headers.get("referer") || "",
     fields,
-    values: data,
+    values: { ...data, spam_check: mark },
     referrer: data._ref ? String(data._ref).slice(0, 500) : undefined,
     landing: data._landing ? String(data._landing).slice(0, 1000) : /[?&]utm_/i.test(data._page || "") ? data._page : undefined,
     utm,
