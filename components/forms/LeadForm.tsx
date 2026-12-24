@@ -11,8 +11,8 @@ const TIMES = ["Morning (8am – 11am)", "Midday (11am – 2pm)", "Afternoon (2p
 
 /**
  * Native appointment/contact form: accessible labels, inline validation,
- * honeypot + time trap, optional Turnstile. Works without JavaScript
- * (plain POST to /api/lead/ → redirect to /thank-you/).
+ * honeypot + time from page load, optional Turnstile. Works without JavaScript
+ * (plain POST to /api/lead/ → redirect to /thank-you/, or /appointment/#not-sent if refused).
  */
 export function LeadForm({ formName = "Appointment request", compact, services = true, className }: { formName?: string; compact?: boolean; services?: boolean; className?: string }) {
   const id = useId();
@@ -20,15 +20,15 @@ export function LeadForm({ formName = "Appointment request", compact, services =
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [serverMsg, setServerMsg] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
-  const tRef = useRef<HTMLInputElement>(null);
   const pageRef = useRef<HTMLInputElement>(null);
   const utmRef = useRef<HTMLDivElement>(null);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   // Render-time values written straight into hidden inputs (works for no-JS submissions too).
   useEffect(() => {
-    if (tRef.current) tRef.current.value = String(Date.now());
     if (pageRef.current) pageRef.current.value = window.location.href;
+    // Sent before this script was ready and refused: the page's own scripts cut short the browser's scroll to the notice.
+    if (window.location.hash === "#not-sent") document.getElementById("not-sent")?.scrollIntoView({ block: "center", behavior: "instant" });
     const u: Record<string, string> = {};
     const params = new URLSearchParams(window.location.search);
     for (const [k, v] of params) if (/^utm_/i.test(k)) u[k] = v;
@@ -91,6 +91,7 @@ export function LeadForm({ formName = "Appointment request", compact, services =
     setServerMsg("");
     const body: Record<string, string> = {};
     for (const [k, v] of fd.entries()) body[k] = String(v);
+    body._ms = String(Math.round(performance.now())); // since the page loaded, whatever the visitor's clock says
     try {
       const res = await fetch("/api/lead/", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; redirect?: string };
@@ -131,7 +132,6 @@ export function LeadForm({ formName = "Appointment request", compact, services =
     <form ref={formRef} action="/api/lead/" method="post" onSubmit={onSubmit} noValidate data-ttr-skip className={cn("grid gap-4", className)} aria-label={formName}>
       <input type="hidden" name="_form" value={formName} />
       <input ref={pageRef} type="hidden" name="_page" defaultValue="" />
-      <input ref={tRef} type="hidden" name="_t" defaultValue="" />
       <div ref={utmRef} hidden />
       {/* Honeypot: hidden from people, filled by bots */}
       <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
@@ -179,9 +179,15 @@ export function LeadForm({ formName = "Appointment request", compact, services =
         {errors.consent && <p id={`${id}-consent-err`} className="mt-1 text-sm text-danger" role="alert">{errors.consent}</p>}
       </div>
       {siteKey && <div className="cf-turnstile" data-sitekey={siteKey} data-theme="light" />}
+      {/* Shown when /api/lead sends a visitor without JavaScript back to #not-sent */}
+      {status === "idle" && (
+        <div id="not-sent" role="alert" className="hidden scroll-mt-28 rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger target:block">
+          Sorry, your request was not sent. Please fill in the form again, or <a href={`tel:${site.phone.tel}`} className="whitespace-nowrap font-semibold underline">call {site.phone.display}</a>
+        </div>
+      )}
       {status === "error" && (
         <div role="alert" className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">
-          {serverMsg} <a href={`tel:${site.phone.tel}`} className="font-semibold underline">Call {site.phone.display}</a>
+          {serverMsg} <a href={`tel:${site.phone.tel}`} className="whitespace-nowrap font-semibold underline">Call {site.phone.display}</a>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-4 pt-1">
