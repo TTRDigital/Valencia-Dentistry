@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { normalizePost } from "./content/normalize.ts";
-import { FIXES, splitAtList, withoutLeftovers } from "./leftovers.ts";
+import { FIXES, LIST_AFTER_COLON, splitAtList, withoutLeftovers } from "./leftovers.ts";
 import { markdownToPortableText } from "./portable.ts";
 
 type Doc = Record<string, unknown> & { path: string };
@@ -53,11 +53,28 @@ test("the crowns page lists who needs a crown, and nothing else", () => {
   assert.deepEqual(candidate.bullets, ["Cracked or broken teeth", "Severely worn-down teeth", "Large fillings", "Root canal–treated teeth"]);
 });
 
-test("an intro that runs on after its colon is split there, so its list can follow the colon", () => {
-  assert.deepEqual(splitAtList("Two joints. Common causes include: At our office, we help.", ["Stress"]), ["Two joints. Common causes include:", "At our office, we help."]);
-  assert.deepEqual(splitAtList("Crowns are often used to:", ["Protect a tooth"]), ["Crowns are often used to:", ""]);
-  assert.deepEqual(splitAtList("We offer: Two kinds.", []), ["We offer: Two kinds.", ""]);
-  assert.deepEqual(splitAtList(null, null), ["", ""]);
+type Listed = Parameters<typeof splitAtList>[0];
+const services = read("services") as unknown as Listed[];
+
+test("on the three named pages, and only there, the list follows its colon", () => {
+  const colons = Object.fromEntries(services.filter((s) => splitAtList(s)[1]).map((s) => [s.path, splitAtList(s)[0].split(". ").at(-1)]));
+  assert.deepEqual(colons, {
+    "/tmj-treatments/": "Common causes of TMJ disorders include:",
+    "/services/cosmetic-dentistry/": "Common concerns cosmetic dentistry can address:",
+    "/services/cosmetic-dentistry/teeth-whitening/": "We offer:",
+  });
+  assert.deepEqual(Object.keys(colons).sort(), [...LIST_AFTER_COLON].sort());
   // no word is lost on any page
-  for (const s of read("services") as unknown as { understanding: { intro: string; bullets?: string[] } }[]) assert.equal(splitAtList(s.understanding.intro, s.understanding.bullets).filter(Boolean).join(" "), s.understanding.intro);
+  for (const s of services) assert.equal(splitAtList(s).filter(Boolean).join(" "), s.understanding.intro);
+  // without a list or an intro there is nothing to split
+  const [path] = LIST_AFTER_COLON;
+  assert.deepEqual(splitAtList({ path, understanding: { intro: "We offer: Two kinds.", bullets: [] } }), ["We offer: Two kinds.", ""]);
+  assert.deepEqual(splitAtList({ path, understanding: { intro: null, bullets: null } }), ["", ""]);
+});
+
+test("the holistic page stays as it is: its list holds treatments too, which are no principles", () => {
+  const page = at("/services/holistic-dentistry/") as unknown as Listed;
+  assert.match(page.understanding.intro ?? "", /Core principles we follow: At Valencia Dentistry/);
+  assert.equal(withoutLeftovers(page), page);
+  assert.deepEqual(splitAtList(page), [page.understanding.intro, ""]);
 });

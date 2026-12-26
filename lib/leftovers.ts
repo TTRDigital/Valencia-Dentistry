@@ -111,11 +111,15 @@ export function withoutLeftovers<T>(doc: T): T {
 }
 
 /**
- * A service's intro may run on after announcing its list ("Common causes include: At our office, we …"). It is split
- * there, so that the list can stand right after the colon. Any other intro comes back whole.
+ * The pages whose intro runs on after announcing its list ("Common causes include: At our office, we …"), so that the
+ * list stands one paragraph too low. Only pages where the whole list belongs to that colon: on holistic dentistry, for
+ * one, it holds principles and treatments together, so its text stays as it is.
  */
-export function splitAtList(intro?: string | null, list?: string[] | null): [before: string, after: string] {
+export const LIST_AFTER_COLON: readonly string[] = ["/tmj-treatments/", "/services/cosmetic-dentistry/", "/services/cosmetic-dentistry/teeth-whitening/"];
+
+/** The intro of a service in two parts, so that the list can stand right after the colon. On any other page it comes back whole. */
+export function splitAtList({ path, understanding: { intro, bullets } }: { path: string; understanding: { intro?: string | null; bullets?: string[] | null } }): [before: string, after: string] {
   const text = intro ?? "";
-  const m = list?.length && !text.trimEnd().endsWith(":") ? /^([^:]*:) (?=[A-Z])/.exec(text) : null;
+  const m = LIST_AFTER_COLON.includes(path) && bullets?.length ? /^([^:]*:) (?=[A-Z])/.exec(text) : null;
   return m ? [m[1], text.slice(m[0].length)] : [text, ""];
 }

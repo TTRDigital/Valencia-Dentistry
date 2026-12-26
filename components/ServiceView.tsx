@@ -32,7 +32,7 @@ export async function ServiceView({ s }: { s: Service }) {
   const crumbs = [{ name: "Home", path: "/" }, ...(s.parentPath !== "/services/" ? [{ name: "Services", path: "/services/" }] : []), { name: PARENT_NAMES[s.parentPath] ?? "Services", path: s.parentPath }, { name: s.name, path: s.path }].filter((c, i, a) => a.findIndex((x) => x.path === c.path) === i);
   const introHeading = s.intro.heading === s.hero.subtitle ? `${s.name} at Valencia Dentistry` : s.intro.heading;
   const hasWhat = s.understanding.items.length > 0 || !!s.understanding.intro || (s.understanding.bullets?.length ?? 0) > 0;
-  const [beforeList, afterList] = splitAtList(s.understanding.intro, s.understanding.bullets);
+  const [beforeList, afterList] = splitAtList(s);
   const hasWho = !!s.candidate.text || s.candidate.bullets.length > 0;
 
   const book = site.bookingUrl;
