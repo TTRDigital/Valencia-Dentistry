@@ -1,32 +1,40 @@
-import { site } from "./site";
+import { site } from "./site.ts";
 
-/** Minutes since midnight and weekday in the practice's time zone. */
-function nowInZone(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: site.timeZone, hour12: false, weekday: "short", hour: "2-digit", minute: "2-digit" }).formatToParts(date);
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
-  const minutes = (Number(get("hour")) % 24) * 60 + Number(get("minute"));
-  return { weekday, minutes };
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** Today's date (as midnight UTC, so days can be added) and minutes since midnight, both in the practice's time zone. */
+function nowInZone(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: site.timeZone, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(date);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return { today: Date.UTC(get("year"), get("month") - 1, get("day")), minutes: (get("hour") % 24) * 60 + get("minute") };
+}
+
+/** Opening hours on a date: its line in site.specialDays when it has one, otherwise the weekday's hours. Nothing = closed. */
+function hoursOn(day: Date) {
+  const special = site.specialDays[day.toISOString().slice(0, 10)];
+  return special === undefined ? site.weekHours[day.getUTCDay()] : special;
 }
 
 export type OpenState = { open: boolean; label: string; next: string };
 
 export function openState(date = new Date()): OpenState {
-  const { weekday, minutes } = nowInZone(date);
-  const today = site.weekHours[weekday];
-  if (today && minutes >= today[0] && minutes < today[1]) {
-    return { open: true, label: "Open now", next: `Closes at ${fmt(today[1])}` };
-  }
-  // next opening
-  for (let i = 0; i < 7; i++) {
-    const d = (weekday + i) % 7;
-    const h = site.weekHours[d];
-    if (!h) continue;
-    if (i === 0 && minutes >= h[1]) continue;
-    const dayName = i === 0 ? "today" : i === 1 ? "tomorrow" : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d];
-    return { open: false, label: "Closed now", next: `Opens ${dayName} at ${fmt(h[0])}` };
+  const { today, minutes } = nowInZone(date);
+  // Today, then the next opening within a month.
+  for (let i = 0; i <= 31; i++) {
+    const day = new Date(today + i * 86_400_000);
+    const h = hoursOn(day);
+    if (!h || (i === 0 && minutes >= h[1])) continue;
+    if (i === 0 && minutes >= h[0]) return { open: true, label: "Open now", next: `Closes at ${fmt(h[1])}` };
+    return { open: false, label: "Closed now", next: `Opens ${dayName(day, i)} at ${fmt(h[0])}` };
   }
   return { open: false, label: "Closed", next: "" };
+}
+
+/** "today", "tomorrow", "Monday", or "Monday, January 11" when that weekday comes sooner than the day meant. */
+function dayName(day: Date, daysAway: number) {
+  if (daysAway < 2) return daysAway === 0 ? "today" : "tomorrow";
+  const weekday = DAY_NAMES[day.getUTCDay()];
+  return daysAway < 7 ? weekday : `${weekday}, ${day.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}`;
 }
 
 function fmt(m: number) {
