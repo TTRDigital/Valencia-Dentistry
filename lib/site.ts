@@ -32,8 +32,8 @@ export const site = {
   offer: { name: "Free Invisalign consultation", href: "/new-patient-offer/" },
   rating: { value: 4.9, count: 205, source: "Google" },
   social: {
-    facebook: "https://www.facebook.com/iHeartDDS1/",
-    instagram: "https://www.instagram.com/Valenciasmileexpert/",
+    facebook: "https://www.facebook.com/ValenciaDentistry/",
+    instagram: "https://www.instagram.com/valenciadentistryca/",
     linkedin: "https://www.linkedin.com/in/iHeartDDS1",
     x: "https://x.com/iHeartDDS1",
   },
