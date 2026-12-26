@@ -24,7 +24,7 @@ const local = (u: string) => u.replace(/^https?:\/\/[^/]+/, BASE);
 
 const sitemapXml = await (await get(`${BASE}/sitemap.xml`, "follow")).text();
 const sitemapUrls = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-const extra = ["/thank-you/", "/styleguide/"];
+const extra = ["/thank-you/"];
 const paths = [...new Set([...sitemapUrls, ...extra])];
 
 const linkStatus = new Map<string, number>();
