@@ -27,6 +27,15 @@ export const site = {
   ],
   /** 0 = Sunday … 6 = Saturday; open ranges in minutes, local time (America/Los_Angeles) */
   weekHours: { 1: [480, 1020], 2: [480, 1020], 3: [480, 1020], 4: [480, 1020], 5: [480, 1020] } as Record<number, [number, number]>,
+  /**
+   * Dates when the office differs from weekHours: null = closed all day, or that day's hours, e.g. [480, 720] for 8am to noon.
+   * One line per date (year-month-day, the practice's own calendar). The open/closed badge follows it; past dates do no harm.
+   */
+  specialDays: {
+    "2026-12-30": null,
+    "2026-12-31": null,
+    "2027-01-01": null,
+  } as Record<string, [number, number] | null>,
   timeZone: "America/Los_Angeles",
   newPatients: { headline: "New patients welcome", detail: "Your first visit includes a comprehensive exam and digital X-rays" },
   offer: { name: "Free Invisalign consultation", href: "/new-patient-offer/" },
