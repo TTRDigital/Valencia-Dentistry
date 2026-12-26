@@ -2,6 +2,7 @@ import "server-only";
 import { draftMode } from "next/headers";
 import { cache } from "react";
 import { sanityConfigured } from "@/sanity/env";
+import { withoutLeftovers } from "../leftovers";
 import type { BeforeAfterCase, ContentPage, LegalPage, Navigation, Page, Person, Post, Service, Testimonial } from "../types";
 import { local } from "./local";
 import { isReserved } from "./reserved";
@@ -69,12 +70,12 @@ async function collection<T>(name: keyof typeof local, fallback: () => T[]): Pro
     const preview = await isPreview();
     try {
       const docs = await fromSanity<T>(name, preview);
-      if (docs && docs.length) return preview ? overlay(docs, fallback()) : keepBuiltIn(name, docs, fallback());
+      if (docs && docs.length) return (preview ? overlay(docs, fallback()) : keepBuiltIn(name, docs, fallback())).map(withoutLeftovers);
     } catch (err) {
       console.warn(`[content] Sanity unavailable for ${name}, using built-in content:`, (err as Error).message);
     }
   }
-  return fallback();
+  return fallback().map(withoutLeftovers);
 }
 
 export const getServices = cache(() => collection<Service>("services", local.services));
