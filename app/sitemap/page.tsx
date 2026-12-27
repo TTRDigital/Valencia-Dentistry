@@ -9,7 +9,7 @@ export const metadata: Metadata = buildMetadata({ title: "Sitemap | Valencia Den
 
 export default async function SitemapPage() {
   const [services, posts, pages, legal, added] = await Promise.all([getServices(), getPosts(), getPages(), getLegalPages(), getContentPages()]);
-  // New pages made in Sanity, by the same rule as app/sitemap.ts: an address that a built-in page, legal page or post already has is not listed twice.
+  // New pages made in Sanity, unless they are noindex or a built-in page, legal page or post has the address (that one is shown, see app/[slug]/page.tsx).
   const taken = new Set([...pages, ...legal, ...posts].map((p) => p.path));
   const more = added.filter((p) => !p.seo?.noindex && !taken.has(p.path));
   const groups = [

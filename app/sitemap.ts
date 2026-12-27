@@ -18,14 +18,20 @@ export const dynamic = "force-dynamic";
 /** Only real dates are given: "now" would tell Google on every visit that every page has just changed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, posts, pages, legal, added] = await Promise.all([getServices(), getPosts(), getPages(), getLegalPages(), getContentPages()]);
-  const rows: MetadataRoute.Sitemap = STATIC.map((s) => ({ url: absoluteUrl(s.path), priority: s.priority, changeFrequency: s.changeFrequency }));
-  const listed = new Set(STATIC.map((s) => s.path));
-  for (const p of pages) if (!listed.has(p.path) && !p.seo.noindex) rows.push({ url: absoluteUrl(p.path), priority: 0.8, changeFrequency: "monthly" });
-  for (const s of services) rows.push({ url: absoluteUrl(s.path), priority: 0.8, changeFrequency: "monthly" });
-  for (const l of legal) if (!l.seo.noindex) rows.push({ url: absoluteUrl(l.path), priority: 0.3, changeFrequency: "yearly" });
-  for (const p of posts) rows.push({ url: absoluteUrl(p.path), lastModified: dateOrUndefined(p.dateModified) ?? dateOrUndefined(p.datePublished), priority: 0.6, changeFrequency: "monthly" });
-  // New pages made in Sanity, unless a built-in page, legal page or post already has the address (that one is shown, see app/[slug]/page.tsx).
-  const taken = new Set(rows.map((r) => r.url));
-  for (const p of added) if (!p.seo?.noindex && !taken.has(absoluteUrl(p.path))) rows.push({ url: absoluteUrl(p.path), lastModified: dateOrUndefined(p.updated), priority: 0.6, changeFrequency: "monthly" });
+  const rows: MetadataRoute.Sitemap = [];
+  const seen = new Set<string>();
+  // The first to have an address keeps it, also when it is noindex: that is the page shown there. A document without an address is skipped, so it can't break the file.
+  const add = (path: string | undefined, noindex: boolean | undefined, row: Omit<MetadataRoute.Sitemap[number], "url">) => {
+    if (!path || seen.has(path)) return;
+    seen.add(path);
+    if (!noindex) rows.push({ url: absoluteUrl(path), ...row });
+  };
+  for (const { path, ...row } of STATIC) add(path, false, row);
+  for (const p of pages) add(p.path, p.seo?.noindex, { priority: 0.8, changeFrequency: "monthly" });
+  for (const s of services) add(s.path, s.seo?.noindex, { priority: 0.8, changeFrequency: "monthly" });
+  for (const l of legal) add(l.path, l.seo?.noindex, { priority: 0.3, changeFrequency: "yearly" });
+  for (const p of posts) add(p.path, false, { lastModified: dateOrUndefined(p.dateModified) ?? dateOrUndefined(p.datePublished), priority: 0.6, changeFrequency: "monthly" });
+  // New pages made in Sanity come last: a built-in page, legal page or post is shown first at the same address (app/[slug]/page.tsx).
+  for (const p of added) add(p.path, p.seo?.noindex, { lastModified: dateOrUndefined(p.updated), priority: 0.6, changeFrequency: "monthly" });
   return rows;
 }
