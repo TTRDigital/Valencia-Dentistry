@@ -19,6 +19,22 @@ const FIRST = `${CALL_911}
 - Swelling that spreads to your eye or neck
 - Severe bleeding that doesn't slow when you bite firmly on gauze`;
 const FIRST_IN_SHORT = "Trouble breathing: call 911. Go to the nearest emergency room first for difficulty swallowing, swelling with a fever above 100.4°F (38°C), swelling that spreads to your eye or neck, or severe bleeding that doesn't slow with firm pressure.";
+/**
+ * The same, for the articles on bone grafts and on deciding about an extraction. Chills count like a fever, which pain
+ * relievers can hide. "Such as" biting on gauze, because bone may come from the chin or the hip.
+ */
+const FIRST_WITH_CHILLS = `${CALL_911}
+
+**Go to the nearest emergency room first, then call us, if you have:**
+
+- Difficulty swallowing
+- Swelling with a fever above 100.4°F (38°C)
+- Swelling with chills, with or without a fever
+- Swelling that spreads to your eye or neck
+- Severe bleeding that doesn't slow with firm pressure, such as biting on gauze
+
+If you can't get there safely, call 911.`;
+const FIRST_WITH_CHILLS_IN_SHORT = "Trouble breathing: call 911. Go to the nearest emergency room first for difficulty swallowing, swelling with chills or a fever above 100.4°F (38°C), swelling that spreads to your eye or neck, or severe bleeding that doesn't slow with firm pressure. If you can't get there safely, call 911.";
 const CANT_REACH_US = "If you can't reach us right away, go to the nearest emergency room.";
 const CANT_REACH_US_IN_SHORT = "If you can't reach us right away about bleeding or swelling, go to the nearest emergency room.";
 
@@ -152,13 +168,13 @@ Some patients notice a dark clot or sloughing tissue between days 3 and 10; this
   "/bone-grafting-for-dental-implants-guide/": [
     [
       "Increasing pain after 72 hours, spreading swelling, fever, drainage or visible graft material are reasons to contact the office immediately.",
-      `${FIRST_IN_SHORT} Increasing pain after 72 hours, swelling that worsens quickly or keeps spreading, bleeding that soaks through gauze, drainage, visible graft material, or fever without swelling are reasons to contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
+      `${FIRST_WITH_CHILLS_IN_SHORT} Increasing pain after 72 hours, swelling that worsens quickly or keeps spreading, bleeding that soaks through gauze, drainage, visible graft material, or fever or chills without swelling are reasons to contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
     ],
     [
       "If graft material becomes visible, or you develop increasing pain, swelling, fever or drainage, contact the office immediately. Early intervention prevents bigger problems.",
       `Some signs can't wait.
 
-${FIRST}
+${FIRST_WITH_CHILLS}
 
 Contact the office immediately if you notice:
 
@@ -166,17 +182,17 @@ Contact the office immediately if you notice:
 - Pain that increases after 72 hours instead of improving
 - Swelling that worsens quickly, keeps spreading, or is still growing after 72 hours, even without a fever. ${CANT_REACH_US}
 - Bleeding that soaks through gauze every 30 to 60 minutes. ${CANT_REACH_US}
-- Fever without swelling, or drainage from the site
+- Fever or chills without swelling, or drainage from the site
 
 Early intervention prevents bigger problems.`,
     ],
     [
       "Increasing pain, fever or visible graft material should be reported promptly.",
-      `${FIRST_IN_SHORT} Contact the office immediately about increasing pain, visible graft material, or fever without swelling.`,
+      `${FIRST_WITH_CHILLS_IN_SHORT} Contact the office immediately about pain that increases after 72 hours, swelling that worsens quickly or is still growing after 72 hours, bleeding that soaks through gauze, visible graft material, or fever or chills without swelling. ${CANT_REACH_US_IN_SHORT}`,
     ],
     [
       "Warning signs include pain that increases after the first 72 hours, spreading swelling, persistent drainage, fever or visible graft material.",
-      `Warning signs include pain that increases after the first 72 hours, spreading swelling, drainage, fever, or visible graft material. ${FIRST_IN_SHORT} Otherwise, contact the office immediately about any of these signs. ${CANT_REACH_US_IN_SHORT}`,
+      `Warning signs include pain that increases after the first 72 hours, spreading swelling, drainage, fever, or visible graft material. ${FIRST_WITH_CHILLS_IN_SHORT} For the other warning signs, contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
     ],
   ],
 
@@ -187,19 +203,18 @@ Early intervention prevents bigger problems.`,
     ],
     [
       "Pain that increases after day four, fever, new drainage or visible graft material can signal infection or exposure and warrant a call.",
-      `${FIRST_IN_SHORT} Pain that increases after day four, swelling that worsens quickly or increases after day four, bleeding that soaks through gauze, new drainage, visible graft material, or fever without swelling are reasons to call the office right away. ${CANT_REACH_US_IN_SHORT}`,
+      `${FIRST_WITH_CHILLS_IN_SHORT} Pain that increases after 72 hours, swelling that worsens quickly or is still growing after 72 hours, bleeding that soaks through gauze, new drainage, visible graft material, or fever or chills without swelling are reasons to call the office right away. ${CANT_REACH_US_IN_SHORT}`,
     ],
     [
       "If you develop fever, chills, swelling that increases after day four or new drainage, contact the office immediately. These are the signs clinicians use to separate normal healing from a complication.",
       `Some signs can't wait.
 
-${FIRST}
-- Swelling with chills, if you can't take your temperature
+${FIRST_WITH_CHILLS}
 
 Contact the office immediately if you notice:
 
-- Pain that increases after day four
-- Swelling that worsens quickly, or increases after day four, even without a fever. ${CANT_REACH_US}
+- Pain that increases after 72 hours instead of improving
+- Swelling that worsens quickly, or is still growing after 72 hours, even without a fever. ${CANT_REACH_US}
 - Bleeding that soaks through gauze every 30 to 60 minutes. ${CANT_REACH_US}
 - Fever or chills without swelling
 - New drainage, or graft material that becomes visible
@@ -208,18 +223,22 @@ These are the signs clinicians use to separate normal healing from a complicatio
     ],
     [
       "If pain increases after the first week, contact the office, since infection or exposure may be developing.",
-      "If pain increases after day four, contact the office right away, since infection or exposure may be developing.",
+      "If pain increases after 72 hours, contact the office right away, since infection or exposure may be developing.",
     ],
     [
       "Warning signs are increasing pain, persistent drainage, fever or visible graft material through the gum.",
-      `Warning signs are increasing pain, new drainage, fever, or graft material that shows through the gum. ${FIRST_IN_SHORT} Otherwise, contact the office immediately about any of these signs. ${CANT_REACH_US_IN_SHORT}`,
+      `Warning signs are increasing pain or swelling, new drainage, fever, or graft material that shows through the gum. ${FIRST_WITH_CHILLS_IN_SHORT} For the other warning signs, contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
     ],
   ],
 
   "/when-is-tooth-extraction-necessary/": [
     [
+      "Your dentist should explain the prognosis for both paths.",
+      `Ask your dentist about the prognosis for both paths. If your face is swollen, don't wait for an appointment: swelling can become serious. If you have trouble breathing, call 911. If the swelling comes with chills, a fever above 100.4°F (38°C) or difficulty swallowing, or spreads to your eye or neck, go to the nearest emergency room first, or call 911 if you can't get there safely. For any other swelling, call us right away. ${CANT_REACH_US}`,
+    ],
+    [
       "Call if pain increases after the first 72 hours, or if you have increasing swelling, fever, persistent bleeding, or numbness that does not improve. These can indicate infection, dry socket or other complications that need prompt care.",
-      `${FIRST_IN_SHORT} Call us right away if pain increases after the first 72 hours, or if you have swelling that worsens quickly or is still growing after 72 hours, bleeding that soaks through gauze or persists, numbness that does not improve, or fever without swelling. These can indicate infection, dry socket or other complications that need prompt care. ${CANT_REACH_US_IN_SHORT}`,
+      `${FIRST_WITH_CHILLS_IN_SHORT} Call us right away if pain increases after the first 72 hours, or if you have swelling that worsens quickly or is still growing after 72 hours, bleeding that soaks through gauze or persists, numbness that does not improve, or fever or chills without swelling. These can indicate infection, dry socket or other complications that need prompt care. ${CANT_REACH_US_IN_SHORT}`,
     ],
   ],
 
