@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLegalPages, getPages, getPosts, getServices } from "@/lib/content";
+import { getContentPages, getLegalPages, getPages, getPosts, getServices } from "@/lib/content";
 import { breadcrumbNode, buildMetadata, graph, JsonLd, webPageNode } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container, Section, SectionHeading } from "@/components/ui/Section";
@@ -8,9 +8,12 @@ import { Container, Section, SectionHeading } from "@/components/ui/Section";
 export const metadata: Metadata = buildMetadata({ title: "Sitemap | Valencia Dentistry", description: "Every page on the Valencia Dentistry website: services, about, blog articles, contact and legal pages.", path: "/sitemap/" });
 
 export default async function SitemapPage() {
-  const [services, posts, pages, legal] = await Promise.all([getServices(), getPosts(), getPages(), getLegalPages()]);
+  const [services, posts, pages, legal, added] = await Promise.all([getServices(), getPosts(), getPages(), getLegalPages(), getContentPages()]);
+  // New pages made in Sanity, by the same rule as app/sitemap.ts: an address that a built-in page, legal page or post already has is not listed twice.
+  const taken = new Set([...pages, ...legal, ...posts].map((p) => p.path));
+  const more = added.filter((p) => !p.seo?.noindex && !taken.has(p.path));
   const groups = [
-    { title: "Pages", items: [{ label: "Home", href: "/" }, ...pages.filter((p) => p.path !== "/" && !p.seo.noindex).map((p) => ({ label: p.title, href: p.path })), { label: "Blog", href: "/category/blogs/" }, ...legal.map((l) => ({ label: l.title, href: l.path }))] },
+    { title: "Pages", items: [{ label: "Home", href: "/" }, ...pages.filter((p) => p.path !== "/" && !p.seo.noindex).map((p) => ({ label: p.title, href: p.path })), ...more.map((p) => ({ label: p.title, href: p.path })), { label: "Blog", href: "/category/blogs/" }, ...legal.map((l) => ({ label: l.title, href: l.path }))] },
     { title: "Services", items: [{ label: "All services", href: "/services/" }, ...services.map((s) => ({ label: s.name, href: s.path }))] },
     { title: "Blog articles", items: posts.map((p) => ({ label: p.title, href: p.path })) },
   ];
