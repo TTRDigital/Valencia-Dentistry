@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SanityClient } from "next-sanity";
 import { apiVersion, dataset, projectId, sanityConfigured } from "@/sanity/env";
+import { withSaferWords } from "../safer-words.ts";
 import { normalizeContentPage, normalizePost } from "./normalize.ts";
 
 /** True when draft preview can read drafts (the Viewer token is set on the Vercel project). */
@@ -48,7 +49,7 @@ export async function fromSanity<T>(name: string, drafts = false): Promise<T[] |
     ? await preview.fetch<Record<string, unknown>[]>(q, {}, { cache: "no-store" })
     : await client.fetch<Record<string, unknown>[]>(q, {}, { next: { revalidate: 300, tags: ["sanity", name] } });
   // Posts and new pages may be thin (written by TTR OS's engine): bring them to the shape the views expect, and drop any without a title or a clean slug.
-  if (name === "posts") return docs.map(normalizePost).filter(Boolean) as T[];
+  if (name === "posts") return docs.map(normalizePost).filter(Boolean).map(withSaferWords) as T[];
   if (name === "contentPages") return docs.map(normalizeContentPage).filter(Boolean) as T[];
-  return docs as T[];
+  return docs.map(withSaferWords) as T[];
 }
