@@ -31,11 +31,14 @@ test("every old line is found once on its page, in either copy, and is gone afte
 
 test("on the changed pages, trouble breathing always means 911 and swallowing the emergency room, never the office", () => {
   for (const doc of changed) {
-    const lines = strings(withSaferWords(doc)).flatMap((t) => t.split("\n"));
-    assert.ok(lines.some((l) => /breathing/i.test(l)), doc.path);
+    // a list's items are read together with the line above it, which says what to do
+    const lines = strings(withSaferWords(doc)).flatMap((t) => t.replace(/\n\n?- /g, " - ").split("\n"));
+    for (const sign of [/breathing/i, /difficulty swallowing/i, /swelling with a fever above 100\.4/i, /spreads to your eye or neck/i, /severe bleeding/i]) assert.ok(lines.some((l) => sign.test(l)), `${doc.path}: ${sign}`);
     for (const l of lines) {
       if (/breathing/i.test(l)) assert.match(l, /breathing[:*]*,? call 911/i, `${doc.path}: ${l}`);
       if (/difficulty swallowing/i.test(l)) assert.match(l, /emergency room first/, `${doc.path}: ${l}`);
+      if (/swelling with (a )?fever|eye or neck|severe bleeding/i.test(l)) assert.match(l, /emergency room first/, `${doc.path}: ${l}`);
+      if (/^call (us|the office)/i.test(l)) assert.doesNotMatch(l, /breathing|swallowing|eye or neck/i, `${doc.path}: ${l}`);
     }
   }
 });
