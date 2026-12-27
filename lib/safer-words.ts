@@ -192,7 +192,7 @@ Early intervention prevents bigger problems.`,
     ],
     [
       "Warning signs include pain that increases after the first 72 hours, spreading swelling, persistent drainage, fever or visible graft material.",
-      `Warning signs include pain that increases after the first 72 hours, spreading swelling, drainage, fever, or visible graft material. ${FIRST_WITH_CHILLS_IN_SHORT} For the other warning signs, contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
+      `Warning signs include pain that increases after the first 72 hours, spreading swelling, drainage, fever, or visible graft material. ${FIRST_WITH_CHILLS_IN_SHORT} For the other warning signs, or bleeding that soaks through gauze, contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
     ],
   ],
 
@@ -227,14 +227,14 @@ These are the signs clinicians use to separate normal healing from a complicatio
     ],
     [
       "Warning signs are increasing pain, persistent drainage, fever or visible graft material through the gum.",
-      `Warning signs are increasing pain or swelling, new drainage, fever, or graft material that shows through the gum. ${FIRST_WITH_CHILLS_IN_SHORT} For the other warning signs, contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
+      `Warning signs are increasing pain or swelling, new drainage, fever, or graft material that shows through the gum. ${FIRST_WITH_CHILLS_IN_SHORT} For the other warning signs, or bleeding that soaks through gauze, contact the office immediately. ${CANT_REACH_US_IN_SHORT}`,
     ],
   ],
 
   "/when-is-tooth-extraction-necessary/": [
     [
       "Your dentist should explain the prognosis for both paths.",
-      `Ask your dentist about the prognosis for both paths. If your face is swollen, don't wait for an appointment: swelling can become serious. If you have trouble breathing, call 911. If the swelling comes with chills, a fever above 100.4°F (38°C) or difficulty swallowing, or spreads to your eye or neck, go to the nearest emergency room first, or call 911 if you can't get there safely. For any other swelling, call us right away. ${CANT_REACH_US}`,
+      `Ask your dentist about the prognosis for both paths. If your face is swollen, don't wait for an appointment: swelling can become serious. If you have trouble breathing, call 911. If you have difficulty swallowing, or the swelling comes with chills or a fever above 100.4°F (38°C) or spreads to your eye or neck, go to the nearest emergency room first, or call 911 if you can't get there safely. For any other swelling, call us right away. ${CANT_REACH_US}`,
     ],
     [
       "Call if pain increases after the first 72 hours, or if you have increasing swelling, fever, persistent bleeding, or numbness that does not improve. These can indicate infection, dry socket or other complications that need prompt care.",
