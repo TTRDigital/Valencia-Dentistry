@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getPosts } from "@/lib/content";
-import { breadcrumbNode, graph, JsonLd, webPageNode } from "@/lib/seo";
+import { breadcrumbNode, graph, JsonLd, PageJsonLd, webPageNode } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container, Section, SectionHeading } from "@/components/ui/Section";
 import { BlogIndex } from "@/components/blocks/BlogIndex";
@@ -26,6 +26,7 @@ export async function BlogIndexPage({ page }: { page: number }) {
           <BlogIndex posts={posts.map((p) => ({ slug: p.slug, path: p.path, title: p.title, excerpt: p.excerpt, category: p.category, tags: p.tags, datePublished: p.datePublished, image: p.image, imageAlt: p.imageAlt }))} page={page} categories={categories} />
         </Container>
       </Section>
+      <PageJsonLd path={path} />
       <JsonLd data={graph([webPageNode(path, "Blog | Valencia Dentistry", "Dental advice from Valencia Dentistry"), breadcrumbNode([{ name: "Home", path: "/" }, { name: "Blog", path: "/category/blogs/" }])])} />
     </>
   );

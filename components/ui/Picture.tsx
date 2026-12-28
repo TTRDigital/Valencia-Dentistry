@@ -3,6 +3,7 @@ import manifest from "@/lib/generated/images.json";
 import type { SiteImage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PHOTO_FOCUS } from "@/lib/photoFocus";
+import { altFor } from "@/lib/seo-overrides";
 
 type Manifest = Record<string, { width: number; height: number; blurDataURL: string; opt?: number[] }>;
 const known = manifest as Manifest;
@@ -45,7 +46,9 @@ export function Picture({ image, alt, fill, sizes: sizesIn, className, priority,
   const width = img.width ?? meta?.width;
   const height = img.height ?? meta?.height;
   const sizes = sizesIn && cropTo && width && height ? scaleSizes(sizesIn, width / height / cropTo) : sizesIn;
-  const altText = alt ?? img.alt ?? "";
+  // A picture with no alt text of its own takes the one seo/overrides.json holds for it, if any (by its stored or printed address).
+  const largestOpt = meta?.opt?.length ? `/images/_opt/${img.src.replace(/^.*\//, "").replace(/\.[a-z0-9]+$/i, "")}-${meta.opt[meta.opt.length - 1]}.webp` : undefined;
+  const altText = altFor(alt ?? img.alt, [img.src, largestOpt]);
   // A content-defined focal point wins over the component's default object-position class
   // ...and a photo's own focus (lib/photoFocus.ts) applies when the slot gives none
   const focus = img.focus ?? PHOTO_FOCUS[img.src];

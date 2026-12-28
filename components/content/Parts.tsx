@@ -6,7 +6,7 @@ import { DOCTOR, anchorOf, listify, type Review } from "@/lib/content/page-extra
 import { CARD_PHOTOS } from "@/lib/clientPhotos";
 import { site, fullAddress, absoluteUrl } from "@/lib/site";
 import { getRating } from "@/lib/reviews-feed";
-import { graph, JsonLd, IDS, breadcrumbNode, webPageNode } from "@/lib/seo";
+import { graph, JsonLd, PageJsonLd, IDS, breadcrumbNode, webPageNode } from "@/lib/seo";
 import { InlineText, MarkdownBlocks } from "@/components/blocks/Markdown";
 import { Picture } from "@/components/ui/Picture";
 import { Icon } from "@/components/ui/Icons";
@@ -266,7 +266,12 @@ export function PageData({ page, crumbs, faq, extra }: { page: ContentPage; crum
   const faqData = faq && !hasType("FAQPage")
     ? { "@type": "FAQPage", mainEntity: faqEntries(faq.blocks).map((f) => ({ "@type": "Question", name: inlineText(f.q.children), acceptedAnswer: { "@type": "Answer", text: f.a.map(blockText).join(" ") } })) }
     : null;
-  return <JsonLd data={graph([webPageNode(page.path, page.seo?.title || page.title, page.seo?.description ?? ""), breadcrumbNode(crumbs), article, faqData, ...extra])} />;
+  return (
+    <>
+      <PageJsonLd path={page.path} />
+      <JsonLd data={graph([webPageNode(page.path, page.seo?.title || page.title, page.seo?.description ?? ""), breadcrumbNode(crumbs), article, faqData, ...extra])} />
+    </>
+  );
 }
 
 function blockText(b: Block): string {

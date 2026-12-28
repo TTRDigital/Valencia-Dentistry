@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Post, Service } from "@/lib/types";
 import { getPosts, getServices } from "@/lib/content";
 import { plainText, tableOfContents } from "@/lib/markdown";
-import { articleNode, breadcrumbNode, faqNode, graph, JsonLd, webPageNode } from "@/lib/seo";
+import { articleNode, breadcrumbNode, faqNode, graph, JsonLd, PageJsonLd, webPageNode } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { formatDate, readingTime } from "@/lib/utils";
 import { Markdown } from "@/components/blocks/Markdown";
@@ -142,6 +142,8 @@ export async function PostView({ post }: { post: Post }) {
           </Container>
         </section>
       )}
+
+      <PageJsonLd path={post.path} />
 
       <JsonLd data={graph([webPageNode(post.path, post.seoTitle || post.title, post.description || post.excerpt), breadcrumbNode(crumbs), articleNode(post, text.split(/\s+/).length), faqNode(post.faq)])} />
     </article>
