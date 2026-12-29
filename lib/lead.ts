@@ -1,5 +1,6 @@
 import "server-only";
 import { ttrOsBody, TTR_OS_FORM_URL } from "./ttr-os.ts";
+import { answerOf, prepareSend, type Answer } from "./ttr-os-signed.ts";
 
 /**
  * Delivers a website form submission. Main destination: TTR OS
@@ -8,6 +9,9 @@ import { ttrOsBody, TTR_OS_FORM_URL } from "./ttr-os.ts";
  * (RESEND_API_KEY + LEAD_EMAIL_TO) and a legacy GoHighLevel webhook
  * (GHL_WEBHOOK_URL, flat JSON; unused unless set). Failures are logged with
  * the full lead so it is never lost silently.
+ *
+ * TTR OS answers an unsigned send with an empty 204 whether it kept the lead or not. With TTR_FORM_SECRET set (server
+ * only), the send is signed and counts only when TTR OS answers that it kept the lead (lib/ttr-os-signed.ts, TTR-4129).
  */
 export type Lead = {
   form: string;
@@ -33,14 +37,18 @@ export function phoneE164(raw = "") {
   return raw.trim();
 }
 
-async function post(url: string, init: RequestInit) {
+/** A 2xx is delivered; a 5xx or 429 is worth another try. */
+const plain = async (res: Response): Promise<Answer> => ({ delivered: res.ok, retry: res.status === 429 || res.status >= 500 });
+
+async function post(url: string, init: RequestInit, judge: (res: Response) => Promise<Answer> = plain) {
   let last: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000), cache: "no-store" });
-      if (res.ok) return;
-      last = new Error(`${new URL(url).host} answered ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
-      if (res.status !== 429 && res.status < 500) break;
+      const answer = await judge(res.clone());
+      if (answer.delivered) return;
+      last = new Error(`${new URL(url).host} answered ${res.status}${answer.why ? ` (${answer.why})` : `: ${(await res.text().catch(() => "")).slice(0, 200)}`}`);
+      if (!answer.retry) break;
     } catch (err) {
       last = err;
     }
@@ -89,19 +97,21 @@ export async function deliverLead(lead: Lead): Promise<{ delivered: boolean; con
   const webhook = clean(process.env.GHL_WEBHOOK_URL);
   const payload = payloadFor(lead);
 
-  // Main delivery: TTR OS (answers 204). Same 8s timeout + retries as the others.
-  const ttr = post(TTR_OS_FORM_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: ttrOsBody({
+  // Main delivery: TTR OS. Same 8s timeout + retries as the others. Unsigned (no TTR_FORM_SECRET yet), it answers an empty
+  // 204 and any 2xx counts; signed, only its ok=true counts.
+  const send = prepareSend(
+    ttrOsBody({
       siteKey: clean(process.env.TTR_SITE_KEY),
       form: lead.form,
       page: lead.page,
       referrer: lead.referrer,
       landing: lead.landing,
       values: lead.values ?? {},
-    }).toString(),
-  });
+    }),
+    { "Content-Type": "application/x-www-form-urlencoded" },
+    lead.ip ?? "",
+  );
+  const ttr = post(TTR_OS_FORM_URL, { method: "POST", headers: send.headers, body: send.body.toString() }, (res) => answerOf(res, send.signed));
   tasks.push(ttr);
 
   // Legacy GoHighLevel webhook: only when GHL_WEBHOOK_URL is set.
