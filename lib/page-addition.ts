@@ -38,6 +38,47 @@ export function cleanAddition(raw: unknown): PageAddition | null {
 }
 
 /**
+ * How the opening words are compared (TTR-6087, as on Alpha, #49). TTR OS reads the sentence off the live page, so it arrives as the visitor reads it:
+ * entities decoded, spaces collapsed, quotes as printed, and no markdown. The page's own text is markdown, so a sentence with a link or bold words in it
+ * ("[bone grafting](/services/...)") never matched. Both sides are compared as: markdown links read as their words, bold and italic markers left out,
+ * entities decoded, any run of spaces (non-breaking ones too) as one, curly quotes straight. Letters, words and punctuation must still match exactly.
+ */
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201D", ldquo: "\u201C", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026" };
+function decodeEntity(e: string): string | null {
+  if (e[1] === "#") {
+    const n = /^&#x/i.test(e) ? parseInt(e.slice(3, -1), 16) : parseInt(e.slice(2, -1), 10);
+    return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : null;
+  }
+  return ENTITIES[e.slice(1, -1)] ?? null;
+}
+const QUOTES: Record<string, string> = { "\u2018": "'", "\u2019": "'", "\u201A": "'", "\u2032": "'", "\u201C": '"', "\u201D": '"', "\u201E": '"', "\u2033": '"' };
+const looseChar = (ch: string) => (/\s/.test(ch) || ch === "\u00a0" ? " " : QUOTES[ch] ?? ch);
+/** The loose form of some text, each loose character mapped to where it starts and ends in the original. */
+function looseMap(text: string, markdown: boolean): { s: string; start: number[]; end: number[] } {
+  let s = "";
+  const start: number[] = [], end: number[] = [];
+  // markdown: a link's "](address)" and bold or italic asterisks are skipped; the link's "[" too
+  const re = markdown ? /\]\([^)\s]*\)|\*{1,3}|\[|&#?[a-zA-Z0-9]+;|[\s\S]/gu : /&#?[a-zA-Z0-9]+;|[\s\S]/gu;
+  for (const m of text.matchAll(re)) {
+    const raw = m[0];
+    if (markdown && (/^\]\(/.test(raw) || /^\*+$/.test(raw) || raw === "[")) { if (end.length) end[end.length - 1] = m.index! + raw.length; continue; }
+    const c = looseChar(raw.length > 1 && raw.startsWith("&") ? (decodeEntity(raw) ?? raw) : raw);
+    if (c === " " && s.endsWith(" ")) { end[end.length - 1] = m.index! + raw.length; continue; }
+    s += c; start.push(m.index!); end.push(m.index! + raw.length);
+  }
+  return { s, start, end };
+}
+/** Pure: where `from` (as read off the page) is in `text` (the page's markdown), compared loosely (above), as offsets in the markdown. Null when it isn't there. */
+export function findLoose(text: string, from: string): { at: number; end: number } | null {
+  const want = looseMap(from, false).s.trim();
+  if (!want) return null;
+  const m = looseMap(text, true);
+  const i = m.s.indexOf(want);
+  if (i < 0) return null;
+  return { at: m.start[i], end: m.end[i + want.length - 1] };
+}
+
+/**
  * The opening words with the addition applied. `texts` are the page's opening texts in reading order (the banner's lead,
  * then the first paragraphs). firstSentence changes the first text that has "from" (once); leadSentence goes in front of
  * the first non-empty text. Texts it does not touch come back as they were.
@@ -46,8 +87,11 @@ export function applyOpening(texts: (string | undefined)[], a: PageAddition | nu
   if (!a) return texts;
   const out = [...texts];
   if (a.firstSentence) {
-    const i = out.findIndex((t) => !!t && t.includes(a.firstSentence!.from));
-    if (i >= 0) out[i] = out[i]!.replace(a.firstSentence.from, a.firstSentence.to);
+    for (let i = 0; i < out.length; i++) {
+      const t = out[i]; if (!t) continue;
+      const hit = findLoose(t, a.firstSentence.from);
+      if (hit) { out[i] = t.slice(0, hit.at) + a.firstSentence.to + t.slice(hit.end); break; }
+    }
   }
   if (a.leadSentence) {
     const i = out.findIndex((t) => !!t && t.trim().length > 0);
