@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLegalPages, getPages, getPosts, getServices } from "@/lib/content";
-import { breadcrumbNode, buildMetadata, graph, JsonLd, webPageNode } from "@/lib/seo";
+import { breadcrumbNode, buildMetadata, graph, JsonLd, PageJsonLd, webPageNode } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container, Section, SectionHeading } from "@/components/ui/Section";
 
@@ -31,6 +31,7 @@ export default async function SitemapPage() {
           </div>
         </Container>
       </Section>
+      <PageJsonLd path={"/sitemap/"} />
       <JsonLd data={graph([webPageNode("/sitemap/", "Sitemap", "All pages on the site"), breadcrumbNode([{ name: "Home", path: "/" }, { name: "Sitemap", path: "/sitemap/" }])])} />
     </>
   );

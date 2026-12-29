@@ -3,6 +3,8 @@ import { absoluteUrl, SITE_URL, site } from "./site";
 import { CLIENT } from "@/lib/clientPhotos";
 import type { Faq, Post, Service } from "./types";
 import { stripRatings } from "./jsonld-guard";
+import { overrideFor, overrideSchema, pagesWithSchema } from "./seo-overrides";
+import { UnlessReplaced } from "@/components/ui/UnlessReplaced";
 
 /* ---------- Metadata ---------- */
 
@@ -23,9 +25,13 @@ export function ogImageFor(path: string, title: string, subtitle?: string) {
   return `/og/?${q.toString()}&p=${encodeURIComponent(path)}`;
 }
 
-export function buildMetadata(m: PageMeta): Metadata {
-  const url = absoluteUrl(m.canonical ?? m.path);
-  const image = absoluteUrl(m.image ?? ogImageFor(m.path, m.title));
+/** What seo/overrides.json holds for the page (title, description, canonical) wins over the page's own. */
+export function buildMetadata(own: PageMeta): Metadata {
+  const override = overrideFor(own.path);
+  const m = { ...own, title: override.title || own.title, description: override.description || own.description };
+  const url = absoluteUrl(override.canonical || m.canonical || m.path);
+  // The share picture keeps the page's own title, so no picture changes.
+  const image = absoluteUrl(m.image ?? ogImageFor(m.path, own.title));
   return {
     title: { absolute: m.title },
     description: m.description,
@@ -175,6 +181,21 @@ export function graph(nodes: (Record<string, unknown> | null | undefined)[]) {
 }
 
 /** Every JSON-LD block on the site goes through here; Review, Rating and AggregateRating are always stripped (lib/jsonld-guard.ts). */
-export function JsonLd({ data }: { data: unknown }) {
+function Block({ data }: { data: unknown }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(stripRatings(data)).replace(/</g, "\\u003c") }} />;
+}
+
+/** Pages whose structured data comes from seo/overrides.json. */
+const replaced = pagesWithSchema();
+
+/** A block the site makes itself. It stays off a page whose data comes from seo/overrides.json (PageJsonLd), so nothing is listed twice. */
+export function JsonLd({ data }: { data: unknown }) {
+  const block = <Block data={data} />;
+  return replaced.length ? <UnlessReplaced pages={replaced}>{block}</UnlessReplaced> : block;
+}
+
+/** The page's structured data from seo/overrides.json, if it has any there. Every page view prints this once. */
+export function PageJsonLd({ path }: { path: string }) {
+  const data = overrideSchema(overrideFor(path));
+  return data ? <Block data={data} /> : null;
 }

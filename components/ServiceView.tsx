@@ -1,7 +1,7 @@
 import type { Service, SiteImage } from "@/lib/types";
 import { getServices } from "@/lib/content";
 import { site } from "@/lib/site";
-import { breadcrumbNode, faqNode, graph, JsonLd, serviceNode, serviceOfferNode, webPageNode } from "@/lib/seo";
+import { breadcrumbNode, faqNode, graph, JsonLd, PageJsonLd, serviceNode, serviceOfferNode, webPageNode } from "@/lib/seo";
 import { PageHero } from "@/components/sections/Hero";
 import { FaqList } from "@/components/sections/Faq";
 import { CardList, servicePhotos } from "@/components/sections/ServicesHub";
@@ -201,6 +201,8 @@ export async function ServiceView({ s }: { s: Service }) {
           </Container>
         </Section>
       )}
+
+      <PageJsonLd path={s.path} />
 
       <JsonLd data={graph([webPageNode(s.path, s.seo?.title || s.name, s.seo?.description || s.shortDescription), breadcrumbNode(crumbs), serviceNode(s), serviceOfferNode(s), faqNode(s.faqs)])} />
     </article>
