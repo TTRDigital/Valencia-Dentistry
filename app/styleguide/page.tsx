@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icons";
 import { Container, Section, SectionHeading } from "@/components/ui/Section";
 import { FaqList } from "@/components/sections/Faq";
 
-export const metadata: Metadata = { title: "Style guide", robots: { index: false, follow: false } };
+/** The style guide is for the team, in `npm run dev` only: on the built site a visitor gets the 404 page. */
+const hidden = process.env.NODE_ENV === "production";
+
+export const metadata: Metadata = { title: hidden ? "Page not found" : "Style guide", robots: { index: false, follow: false } };
 
 const colors = [
   ["Near-black (ink 900)", "#1C1C1C", "Headings, dark sections, primary text", "bg-ink-900 text-white"],
@@ -41,6 +45,7 @@ const pairs: [string, string, string][] = [
 ];
 
 export default function StyleGuide() {
+  if (hidden) notFound();
   return (
     <>
       <Section className="border-b hairline bg-warm" tight>

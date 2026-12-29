@@ -10,6 +10,7 @@ import { Icon, type IconName } from "@/components/ui/Icons";
 import { Picture } from "@/components/ui/Picture";
 import { Container, Section } from "@/components/ui/Section";
 import { cn, distinctPhotos, inSentence } from "@/lib/utils";
+import { splitAtList } from "@/lib/leftovers";
 import { CLIENT, SERVICE_BEFORE_AFTER } from "@/lib/clientPhotos";
 import { RESULT_SMILES, SERVICE_PHOTOS, SERVICE_STEPS, type StepPhoto } from "@/lib/stockPhotos";
 
@@ -31,6 +32,7 @@ export async function ServiceView({ s }: { s: Service }) {
   const crumbs = [{ name: "Home", path: "/" }, ...(s.parentPath !== "/services/" ? [{ name: "Services", path: "/services/" }] : []), { name: PARENT_NAMES[s.parentPath] ?? "Services", path: s.parentPath }, { name: s.name, path: s.path }].filter((c, i, a) => a.findIndex((x) => x.path === c.path) === i);
   const introHeading = s.intro.heading === s.hero.subtitle ? `${s.name} at Valencia Dentistry` : s.intro.heading;
   const hasWhat = s.understanding.items.length > 0 || !!s.understanding.intro || (s.understanding.bullets?.length ?? 0) > 0;
+  const [beforeList, afterList] = splitAtList(s);
   const hasWho = !!s.candidate.text || s.candidate.bullets.length > 0;
 
   const book = site.bookingUrl;
@@ -79,8 +81,9 @@ export async function ServiceView({ s }: { s: Service }) {
             <h2>{hasWhat ? s.understanding.heading : introHeading}</h2>
             <div className="mt-4 space-y-4 text-grey-700">
               {(s.intro.paragraphs.length ? s.intro.paragraphs : [s.hero.text]).map((p, i) => <p key={i}>{p}</p>)}
-              {hasWhat && s.understanding.intro && <p>{s.understanding.intro}</p>}
+              {beforeList && <p>{beforeList}</p>}
               {s.understanding.bullets && s.understanding.bullets.length > 0 && <p>{s.understanding.bullets.join(" · ")}</p>}
+              {afterList && <p>{afterList}</p>}
             </div>
           </div>
           {children.length > 0 && (
@@ -108,7 +111,7 @@ export async function ServiceView({ s }: { s: Service }) {
                 </span>
               </span>
             ) : <Picture image={accPhoto} fill cropTo={4 / 5} sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-top" />}</div>
-            <div>
+            <div className="min-w-0">
               {acc.map((it, i) => (
                 <details key={it.title + i} className="faq-item group" name="benefits" open={i === 0 || undefined}>
                   <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-6 py-3 text-xl font-semibold text-white [&::-webkit-details-marker]:hidden">
