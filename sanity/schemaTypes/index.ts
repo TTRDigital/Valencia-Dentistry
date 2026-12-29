@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { sections, sectionTypes } from "./sections";
+import { contentSection, pageAddition } from "./pageAddition";
 
 /**
  * Document types. Field names match the built-in JSON content in content/
@@ -254,5 +255,5 @@ export const legalPage = defineType({
   ],
 });
 
-export const schemaTypes = [seo, siteImage, faqItem, link, feature, step, tableBlock, richBody, ...sectionTypes, siteSettings, navigation, page, contentPage, service, post, person, testimonial, beforeAfterCase, faq, legalPage];
+export const schemaTypes = [seo, siteImage, faqItem, link, feature, step, tableBlock, richBody, ...sectionTypes, siteSettings, navigation, page, contentPage, contentSection, pageAddition, service, post, person, testimonial, beforeAfterCase, faq, legalPage];
 export const singletonTypes = new Set(["siteSettings", "navigation"]);

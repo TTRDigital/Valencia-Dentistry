@@ -38,6 +38,8 @@ const QUERIES: Record<string, string> = {
   testimonials: `*[_type == "testimonial" && !(_id in path("drafts.**"))] | order(order asc) { ..., "id": coalesce(id, _id), avatar ${IMG} }`,
   cases: `*[_type == "beforeAfterCase" && !(_id in path("drafts.**"))] | order(order asc) { ..., "id": coalesce(id, _id), before ${IMG}, after ${IMG} }`,
   navigation: `*[_type == "navigation" && _id == "navigation"] { ... }`,
+  // Additions to built-in pages (sanity/schemaTypes/pageAddition.ts), newest first; lib/page-addition.ts applies them.
+  additions: `*[_type == "pageAddition" && !(_id in path("drafts.**"))] | order(_updatedAt desc) { path, h1, firstSentence, leadSentence, sections }`,
 };
 
 export async function fromSanity<T>(name: string, drafts = false): Promise<T[] | null> {

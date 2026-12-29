@@ -8,6 +8,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem().title("Services").schemaType("service").child(S.documentTypeList("service").title("Services").defaultOrdering([{ field: "path", direction: "asc" }])),
       S.listItem().title("Blog posts").schemaType("post").child(S.documentTypeList("post").title("Blog posts").defaultOrdering([{ field: "datePublished", direction: "desc" }])),
       S.listItem().title("New pages").schemaType("contentPage").child(S.documentTypeList("contentPage").title("New pages").defaultOrdering([{ field: "_createdAt", direction: "desc" }])),
+      S.listItem().title("Page additions").schemaType("pageAddition").child(S.documentTypeList("pageAddition").title("Page additions").defaultOrdering([{ field: "path", direction: "asc" }])),
       S.divider(),
       S.listItem().title("Doctor & team").schemaType("person").child(S.documentTypeList("person").title("Doctor & team")),
       S.listItem().title("Testimonials").schemaType("testimonial").child(S.documentTypeList("testimonial").title("Testimonials")),
