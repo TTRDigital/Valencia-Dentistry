@@ -1,4 +1,7 @@
 import type { Service, SiteImage } from "@/lib/types";
+import type { PageAddition } from "@/lib/page-addition";
+import { additionSections } from "@/lib/content/apply-addition";
+import { RichText } from "@/components/sections/Misc";
 import { getServices } from "@/lib/content";
 import { site } from "@/lib/site";
 import { breadcrumbNode, faqNode, graph, JsonLd, PageJsonLd, serviceNode, serviceOfferNode, webPageNode } from "@/lib/seo";
@@ -25,7 +28,7 @@ const CATEGORY_LABEL: Record<string, string> = { cosmetic: "Cosmetic dentistry",
 
 const WHY_ICONS: IconName[] = ["tooth", "sparkle", "shield", "heart"];
 
-export async function ServiceView({ s }: { s: Service }) {
+export async function ServiceView({ s, addition = null }: { s: Service; addition?: PageAddition | null }) {
   const all = await getServices();
   const children = all.filter((x) => x.parentPath === s.path);
   const crumbs = [{ name: "Home", path: "/" }, ...(s.parentPath !== "/services/" ? [{ name: "Services", path: "/services/" }] : []), { name: PARENT_NAMES[s.parentPath] ?? "Services", path: s.parentPath }, { name: s.name, path: s.path }].filter((c, i, a) => a.findIndex((x) => x.path === c.path) === i);
@@ -172,6 +175,9 @@ export async function ServiceView({ s }: { s: Service }) {
           </Container>
         </Section>
       )}
+
+      {/* Sections added by a published page addition (TTR-5678), in the site's own text layout; none without one */}
+      {additionSections(addition).map((x, i) => <RichText key={`addition-${i}`} s={x} />)}
 
       {/* 6. Full-width photo with the call to action */}
       <section className="on-dark relative isolate flex min-h-[460px] items-center overflow-hidden text-white sm:min-h-[600px]">

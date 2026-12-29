@@ -6,6 +6,7 @@ import type { BeforeAfterCase, ContentPage, LegalPage, Navigation, Page, Person,
 import { local } from "./local";
 import { isReserved } from "./reserved";
 import { fromSanity } from "./sanity";
+import { cleanAddition, normPath, type PageAddition } from "../page-addition.ts";
 
 /**
  * Content accessors. When the Sanity project is configured (sanity/env.ts)
@@ -121,4 +122,24 @@ export async function getLegalPage(slug: string) {
 }
 export async function getDoctor() {
   return (await getPeople())[0];
+}
+
+/**
+ * Additions to built-in pages (type "pageAddition", written by TTR OS after Kia approves a page change; TTR-5678). There is no
+ * built-in copy: with none, or with Sanity unreachable, every page renders exactly as before. Visitors see published additions
+ * only; a signed TTR OS preview sees the drafts.
+ */
+export const getAdditions = cache(async (): Promise<PageAddition[]> => {
+  if (!sanityConfigured) return [];
+  try {
+    return ((await fromSanity<unknown>("additions", await isPreview())) ?? []).map(cleanAddition).filter((a): a is PageAddition => !!a);
+  } catch (err) {
+    console.warn("[content] Sanity unavailable for page additions:", (err as Error).message);
+    return [];
+  }
+});
+/** The newest addition for a page's address, or null. */
+export async function getAddition(path: string): Promise<PageAddition | null> {
+  const p = normPath(path);
+  return (await getAdditions()).find((a) => a.path === p) ?? null;
 }

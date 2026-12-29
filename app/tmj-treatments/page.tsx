@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceView } from "@/components/ServiceView";
-import { getService } from "@/lib/content";
+import { getAddition, getService } from "@/lib/content";
+import { serviceWithAddition } from "@/lib/content/apply-addition";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,5 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TmjPage() {
   const s = await getService("tmj-treatments");
   if (!s) notFound();
-  return <ServiceView s={s} />;
+  const addition = await getAddition(s.path);   // a published page addition from TTR OS (TTR-5678): nothing changes without one
+  return <ServiceView s={serviceWithAddition(s, addition)} addition={addition} />;
 }
