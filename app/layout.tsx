@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@/components/layout/Analytics";
+import { AttributionCapture } from "@/components/forms/AttributionCapture";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileBar } from "@/components/layout/MobileBar";
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-screen flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-olive-900 focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
         <Header nav={nav} postPaths={posts.map((p) => p.path)} />
+        <AttributionCapture />
         <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <Footer nav={nav} />
         <MobileBar />

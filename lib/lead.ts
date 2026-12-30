@@ -18,6 +18,7 @@ export type Lead = {
   referrer?: string;
   /** Landing page URL with its utm query, if known. */
   landing?: string;
+  /** The visit's UTM tags and ad click ids (gclid, fbclid; TTR-6106). */
   utm: Record<string, string>;
   submittedAt: string;
   ip?: string;
@@ -99,6 +100,7 @@ export async function deliverLead(lead: Lead): Promise<{ delivered: boolean; con
       page: lead.page,
       referrer: lead.referrer,
       landing: lead.landing,
+      tags: lead.utm,   // TTR-6106: the UTM tags and ad click ids (gclid, fbclid) of the visit
       values: lead.values ?? {},
     }).toString(),
   });
