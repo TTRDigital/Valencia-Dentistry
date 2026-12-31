@@ -2,7 +2,7 @@ import type { Service, SiteImage } from "@/lib/types";
 import type { PageAddition } from "@/lib/page-addition";
 import { additionSections } from "@/lib/content/apply-addition";
 import { RichText } from "@/components/sections/Misc";
-import { getServices } from "@/lib/content";
+import { getServices, swapped } from "@/lib/content";
 import { site } from "@/lib/site";
 import { breadcrumbNode, faqNode, graph, JsonLd, PageJsonLd, serviceNode, serviceOfferNode, webPageNode } from "@/lib/seo";
 import { PageHero } from "@/components/sections/Hero";
@@ -28,7 +28,9 @@ const CATEGORY_LABEL: Record<string, string> = { cosmetic: "Cosmetic dentistry",
 
 const WHY_ICONS: IconName[] = ["tooth", "sparkle", "shield", "heart"];
 
-export async function ServiceView({ s, addition = null }: { s: Service; addition?: PageAddition | null }) {
+export async function ServiceView({ s: builtIn, addition = null }: { s: Service; addition?: PageAddition | null }) {
+  // the client's photo and word swaps (lib/photo-swaps.ts, TTR-6226) on what the page shows only; the JSON-LD below reads the built-in copy (builtIn)
+  const s = await swapped(builtIn.path, builtIn);
   const all = await getServices();
   const children = all.filter((x) => x.parentPath === s.path);
   const crumbs = [{ name: "Home", path: "/" }, ...(s.parentPath !== "/services/" ? [{ name: "Services", path: "/services/" }] : []), { name: PARENT_NAMES[s.parentPath] ?? "Services", path: s.parentPath }, { name: s.name, path: s.path }].filter((c, i, a) => a.findIndex((x) => x.path === c.path) === i);
@@ -210,7 +212,7 @@ export async function ServiceView({ s, addition = null }: { s: Service; addition
 
       <PageJsonLd path={s.path} />
 
-      <JsonLd data={graph([webPageNode(s.path, s.seo?.title || s.name, s.seo?.description || s.shortDescription), breadcrumbNode(crumbs), serviceNode(s), serviceOfferNode(s), faqNode(s.faqs)])} />
+      <JsonLd data={graph([webPageNode(builtIn.path, builtIn.seo?.title || builtIn.name, builtIn.seo?.description || builtIn.shortDescription), breadcrumbNode(crumbs), serviceNode(builtIn), serviceOfferNode(builtIn), faqNode(builtIn.faqs)])} />
     </article>
   );
 }

@@ -7,6 +7,8 @@ import { local } from "./local";
 import { isReserved } from "./reserved";
 import { fromSanity } from "./sanity";
 import { cleanAddition, normPath, type PageAddition } from "../page-addition.ts";
+import { applySwaps, swapsFromCms, NO_SWAPS, type Swaps } from "@/lib/photo-swaps";
+import { swapsDoc } from "./sanity";
 
 /**
  * Content accessors. When the Sanity project is configured (sanity/env.ts)
@@ -142,4 +144,16 @@ export const getAdditions = cache(async (): Promise<PageAddition[]> => {
 export async function getAddition(path: string): Promise<PageAddition | null> {
   const p = normPath(path);
   return (await getAdditions()).find((a) => a.path === p) ?? null;
+}
+
+/* ---------- Photo and word swaps (TTR-6226) ---------- */
+
+/** A built-in page's photo and word swaps (lib/photo-swaps.ts), published only. None when Sanity has none or can't be reached: the page shows as it is. */
+export const getSwaps = cache(async (path: string): Promise<Swaps> => {
+  const raw = await swapsDoc(path);
+  return raw ? swapsFromCms(raw, (v) => (typeof v.src === "string" && v.src ? { src: v.src, alt: typeof v.alt === "string" ? v.alt : "", width: Number(v.width) || undefined, height: Number(v.height) || undefined } : null)) : NO_SWAPS;
+});
+/** The page's own content with its swaps applied, for what the page shows. Never used for metadata or JSON-LD, which keep the built-in copy. */
+export async function swapped<T>(path: string, value: T): Promise<T> {
+  return applySwaps(value, await getSwaps(path));
 }

@@ -1,0 +1,518 @@
+{
+ "/": [
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/stock/smile-plan-on-screen.jpg",
+   "file": "/images/stock/smile-plan-on-screen.jpg"
+  },
+  {
+   "from": "/images/stock/natural-bamboo-toothbrush.jpg",
+   "file": "/images/stock/natural-bamboo-toothbrush.jpg"
+  },
+  {
+   "from": "/images/stock/shade-matching-smile.jpg",
+   "file": "/images/stock/shade-matching-smile.jpg"
+  },
+  {
+   "from": "/images/client/11-treatment-rooms-doors.jpg",
+   "file": "/images/client/11-treatment-rooms-doors.jpg"
+  },
+  {
+   "from": "/images/stock/cbct-scanner.jpg",
+   "file": "/images/stock/cbct-scanner.jpg"
+  },
+  {
+   "from": "/images/stock/itero-scanner.jpg",
+   "file": "/images/stock/itero-scanner.jpg"
+  },
+  {
+   "from": "/images/stock/itero-scan-screen.jpg",
+   "file": "/images/stock/itero-scan-screen.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/stock/veneer-placement.jpg",
+   "file": "/images/stock/veneer-placement.jpg"
+  },
+  {
+   "from": "/images/stock/happy-patient-mirror.jpg",
+   "file": "/images/stock/happy-patient-mirror.jpg"
+  }
+ ],
+ "/about/": [
+  {
+   "from": "/images/client/11-operatory-room-a.jpg",
+   "file": "/images/client/11-operatory-room-a.jpg"
+  },
+  {
+   "from": "/images/client/05-dr-lavi-headshot-loupes.jpg",
+   "file": "/images/client/05-dr-lavi-headshot-loupes.jpg"
+  },
+  {
+   "from": "/images/stock/cbct-patient.jpg",
+   "file": "/images/stock/cbct-patient.jpg"
+  },
+  {
+   "from": "/images/stock/itero-scanner.jpg",
+   "file": "/images/stock/itero-scanner.jpg"
+  },
+  {
+   "from": "/images/stock/prf-centrifuge.jpg",
+   "file": "/images/stock/prf-centrifuge.jpg"
+  },
+  {
+   "from": "/images/stock/implant-model.jpg",
+   "file": "/images/stock/implant-model.jpg"
+  },
+  {
+   "from": "/images/stock/crown-hand-finishing.jpg",
+   "file": "/images/stock/crown-hand-finishing.jpg"
+  },
+  {
+   "from": "/images/stock/intraoral-camera-screen.jpg",
+   "file": "/images/stock/intraoral-camera-screen.jpg"
+  },
+  {
+   "from": "/images/stock/dental-laser.jpg",
+   "file": "/images/stock/dental-laser.jpg"
+  },
+  {
+   "from": "/images/stock/calm-patient-chair.jpg",
+   "file": "/images/stock/calm-patient-chair.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  }
+ ],
+ "/appointment/": [
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/13-hallway-front-desk-view.jpg",
+   "file": "/images/client/13-hallway-front-desk-view.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/stock/panoramic-xray-on-screen.jpg",
+   "file": "/images/stock/panoramic-xray-on-screen.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  },
+  {
+   "from": "/images/stock/smile-plan-on-screen.jpg",
+   "file": "/images/stock/smile-plan-on-screen.jpg"
+  }
+ ],
+ "/before-after/": [
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/11-treatment-rooms-doors.jpg",
+   "file": "/images/client/11-treatment-rooms-doors.jpg"
+  },
+  {
+   "from": "/images/stock/veneer-placement.jpg",
+   "file": "/images/stock/veneer-placement.jpg"
+  },
+  {
+   "from": "/images/stock/smiling-man-chair.jpg",
+   "file": "/images/stock/smiling-man-chair.jpg"
+  }
+ ],
+ "/contact/": [
+  {
+   "from": "/images/client/13-hallway-front-desk-view.jpg",
+   "file": "/images/client/13-hallway-front-desk-view.jpg"
+  }
+ ],
+ "/emergency-dental/": [
+  {
+   "from": "/images/stock/toothache-man.jpg",
+   "file": "/images/stock/toothache-man.jpg"
+  }
+ ],
+ "/new-patient-offer/": [
+  {
+   "from": "/images/client/11-treatment-rooms-doors.jpg",
+   "file": "/images/client/11-treatment-rooms-doors.jpg"
+  }
+ ],
+ "/services/": [
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  }
+ ],
+ "/services/cosmetic-dentistry/": [
+  {
+   "from": "/images/stock/veneer-consult-mirror.jpg",
+   "file": "/images/stock/veneer-consult-mirror.jpg"
+  },
+  {
+   "from": "/images/stock/shade-guide-hands.jpg",
+   "file": "/images/stock/shade-guide-hands.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/cosmetic-dentistry/composite-filling/": [
+  {
+   "from": "/images/stock/filling-curing-light.jpg",
+   "file": "/images/stock/filling-curing-light.jpg"
+  },
+  {
+   "from": "/images/stock/filling-model.jpg",
+   "file": "/images/stock/filling-model.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/cosmetic-dentistry/invisalign/": [
+  {
+   "from": "/images/stock/clear-aligner-smile.jpg",
+   "file": "/images/stock/clear-aligner-smile.jpg"
+  },
+  {
+   "from": "/images/stock/aligners-in-hands.jpg",
+   "file": "/images/stock/aligners-in-hands.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/cosmetic-dentistry/teeth-whitening/": [
+  {
+   "from": "/images/stock/whitening-light.jpg",
+   "file": "/images/stock/whitening-light.jpg"
+  },
+  {
+   "from": "/images/stock/shade-guide-hands.jpg",
+   "file": "/images/stock/shade-guide-hands.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/cosmetic-dentistry/veneers/": [
+  {
+   "from": "/images/stock/veneer-placement.jpg",
+   "file": "/images/stock/veneer-placement.jpg"
+  },
+  {
+   "from": "/images/stock/veneer-shade-samples.jpg",
+   "file": "/images/stock/veneer-shade-samples.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/dental-crowns/": [
+  {
+   "from": "/images/stock/crown-crafting.jpg",
+   "file": "/images/stock/crown-crafting.jpg"
+  },
+  {
+   "from": "/images/stock/crown-hand-finishing.jpg",
+   "file": "/images/stock/crown-hand-finishing.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/dental-implants/": [
+  {
+   "from": "/images/stock/implant-model.jpg",
+   "file": "/images/stock/implant-model.jpg"
+  },
+  {
+   "from": "/images/stock/transparent-implant-model.jpg",
+   "file": "/images/stock/transparent-implant-model.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/holistic-dentistry/": [
+  {
+   "from": "/images/stock/natural-toothpaste-leaf.jpg",
+   "file": "/images/stock/natural-toothpaste-leaf.jpg"
+  },
+  {
+   "from": "/images/stock/bamboo-toothbrush-wood.jpg",
+   "file": "/images/stock/bamboo-toothbrush-wood.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/oral-surgery/": [
+  {
+   "from": "/images/stock/surgical-instruments.jpg",
+   "file": "/images/stock/surgical-instruments.jpg"
+  },
+  {
+   "from": "/images/stock/cbct-patient.jpg",
+   "file": "/images/stock/cbct-patient.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/oral-surgery/all-on-4-implants/": [
+  {
+   "from": "/images/stock/full-arch-implant-bridge.jpg",
+   "file": "/images/stock/full-arch-implant-bridge.jpg"
+  },
+  {
+   "from": "/images/stock/transparent-implant-model.jpg",
+   "file": "/images/stock/transparent-implant-model.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/oral-surgery/bone-grafting/": [
+  {
+   "from": "/images/stock/implant-model-crown.jpg",
+   "file": "/images/stock/implant-model-crown.jpg"
+  },
+  {
+   "from": "/images/stock/jawbone-xray-screen.jpg",
+   "file": "/images/stock/jawbone-xray-screen.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/oral-surgery/tooth-extractions/": [
+  {
+   "from": "/images/stock/extraction-instruments.jpg",
+   "file": "/images/stock/extraction-instruments.jpg"
+  },
+  {
+   "from": "/images/stock/calm-patient-chair.jpg",
+   "file": "/images/stock/calm-patient-chair.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/oral-surgery/wisdom-teeth-removal/": [
+  {
+   "from": "/images/stock/panoramic-xray-detail.jpg",
+   "file": "/images/stock/panoramic-xray-detail.jpg"
+  },
+  {
+   "from": "/images/stock/panoramic-scan-patient.jpg",
+   "file": "/images/stock/panoramic-scan-patient.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/restorative-dentistry/": [
+  {
+   "from": "/images/stock/restorative-models.jpg",
+   "file": "/images/stock/restorative-models.jpg"
+  },
+  {
+   "from": "/images/stock/denture-polishing.jpg",
+   "file": "/images/stock/denture-polishing.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/services/restorative-dentistry/dental-bridges/": [
+  {
+   "from": "/images/stock/bridge-closeup.jpg",
+   "file": "/images/stock/bridge-closeup.jpg"
+  },
+  {
+   "from": "/images/stock/prosthetic-arrangement.jpg",
+   "file": "/images/stock/prosthetic-arrangement.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ],
+ "/testimonials/": [
+  {
+   "from": "/images/client/11-treatment-rooms-doors.jpg",
+   "file": "/images/client/11-treatment-rooms-doors.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  }
+ ],
+ "/thank-you/": [
+  {
+   "from": "/images/client/14-hallway-xray-view.jpg",
+   "file": "/images/client/14-hallway-xray-view.jpg"
+  }
+ ],
+ "/tmj-treatments/": [
+  {
+   "from": "/images/stock/jaw-pain-compress.jpg",
+   "file": "/images/stock/jaw-pain-compress.jpg"
+  },
+  {
+   "from": "/images/stock/night-guard.jpg",
+   "file": "/images/stock/night-guard.jpg"
+  },
+  {
+   "from": "/images/client/09-treatment-room.jpg",
+   "file": "/images/client/09-treatment-room.jpg"
+  },
+  {
+   "from": "/images/client/01-reception-logo-wall.jpg",
+   "file": "/images/client/01-reception-logo-wall.jpg"
+  },
+  {
+   "from": "/images/client/07-dr-lavi-headshot.jpg",
+   "file": "/images/client/07-dr-lavi-headshot.jpg"
+  }
+ ]
+}

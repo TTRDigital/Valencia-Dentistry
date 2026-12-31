@@ -4,6 +4,7 @@ import type { SiteImage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PHOTO_FOCUS } from "@/lib/photoFocus";
 import { altFor } from "@/lib/seo-overrides";
+import { ttrAttr } from "@/lib/photo-swaps";
 
 type Manifest = Record<string, { width: number; height: number; blurDataURL: string; opt?: number[] }>;
 const known = manifest as Manifest;
@@ -74,12 +75,13 @@ export function Picture({ image, alt, fill, sizes: sizesIn, className, priority,
         className={cn(fill && "absolute inset-0 h-full w-full", className)}
         style={style}
         {...imgRest}
+        {...ttrAttr(img)}
       />
     );
   }
 
   // No blurred placeholders: frames show a calm neutral tone until the sharp image arrives.
-  const common = { sizes: sizes ?? (fill ? "100vw" : undefined), className, priority, quality: quality ?? 85, ...rest };
+  const common = { sizes: sizes ?? (fill ? "100vw" : undefined), className, priority, quality: quality ?? 85, ...rest, ...ttrAttr(img) };
   if (fill || !width || !height) return <Image src={img.src} alt={altText} fill {...common} />;
   return <Image src={img.src} alt={altText} width={width} height={height} {...common} />;
 }

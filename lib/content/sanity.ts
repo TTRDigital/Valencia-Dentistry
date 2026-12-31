@@ -54,3 +54,10 @@ export async function fromSanity<T>(name: string, drafts = false): Promise<T[] |
   if (name === "contentPages") return docs.map(normalizeContentPage).filter(Boolean) as T[];
   return docs as T[];
 }
+
+/** A built-in page's photoSwaps document (lib/photo-swaps.ts; TTR-6226), published only, or null. */
+export async function swapsDoc(path: string): Promise<Record<string, unknown> | null> {
+  if (!client) return null;
+  return client.fetch<Record<string, unknown> | null>(`*[_type == "photoSwaps" && path == $path && !(_id in path("drafts.**"))][0]{"swaps": swaps[]{_key, from, "image": image${IMG}}, textSwaps}`,
+    { path }, { next: { revalidate: 300, tags: ["sanity", "photoSwaps"] } }).catch(() => null);
+}
