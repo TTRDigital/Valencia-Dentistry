@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Post, Service } from "@/lib/types";
 import { getPosts, getServices } from "@/lib/content";
 import { plainText, tableOfContents } from "@/lib/markdown";
-import { articleNode, breadcrumbNode, faqNode, graph, JsonLd, webPageNode } from "@/lib/seo";
+import { articleNode, breadcrumbNode, faqNode, graph, JsonLd, PageJsonLd, webPageNode } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { formatDate, readingTime } from "@/lib/utils";
 import { Markdown } from "@/components/blocks/Markdown";
@@ -15,7 +15,7 @@ import { PostCard } from "@/components/blocks/PostCard";
 import { CLIENT } from "@/lib/clientPhotos";
 import { sceneKey } from "@/lib/utils";
 
-export async function PostView({ post }: { post: Post }) {
+export async function PostView({ post }: { post: Post & { h1?: string } }) {
   const [posts, services] = await Promise.all([getPosts(), getServices()]);
   // three related posts, never showing the same photo as this post or each other
   const seenImg = new Set([sceneKey(post.image)]);
@@ -39,7 +39,7 @@ export async function PostView({ post }: { post: Post }) {
                 <Breadcrumbs items={crumbs.slice(0, 2)} />
                 <span className="rounded-full bg-olive-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-olive-700">{post.category}</span>
               </div>
-              <h1 className="mt-6 text-5xl">{post.title}</h1>
+              <h1 className="mt-6 text-5xl">{post.h1 || post.title}</h1>
               <div className="mt-8 inline-flex items-center gap-4 rounded-lg bg-white p-3 pr-6 shadow-lift ring-1 ring-ink-900/5">
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full"><Picture image={CLIENT.drHeadshot} sizes="56px" className="h-full w-full object-cover object-top" /></div>
                 <div className="text-sm leading-snug">
@@ -142,6 +142,8 @@ export async function PostView({ post }: { post: Post }) {
           </Container>
         </section>
       )}
+
+      <PageJsonLd path={post.path} />
 
       <JsonLd data={graph([webPageNode(post.path, post.seoTitle || post.title, post.description || post.excerpt), breadcrumbNode(crumbs), articleNode(post, text.split(/\s+/).length), faqNode(post.faq)])} />
     </article>

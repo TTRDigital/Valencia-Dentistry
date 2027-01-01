@@ -22,6 +22,20 @@ const WIDTHS = [480, 768, 1080, 1440];
 const out: Record<string, { width: number; height: number; blurDataURL: string; opt?: number[] }> = {};
 mkdirSync(OPT, { recursive: true });
 
+/** A phone's copy (up to 1080 px) aims under 190 KB, below the 200 KB TTR OS and PageSpeed treat as heavy (TTR-5678). */
+const PHONE_MAX = 190_000;
+
+/** One WebP variant at quality 88; a phone-width copy that comes out heavier than PHONE_MAX steps down to 80, then 72. Same picture and crop. */
+async function variant(p: string, w: number): Promise<Buffer> {
+  const at = (quality: number) => sharp(p).resize(w).webp({ quality, alphaQuality: 90, smartSubsample: true }).toBuffer();
+  let buf = await at(88);
+  for (const q of [80, 72]) {
+    if (w > 1080 || buf.length <= PHONE_MAX) break;
+    buf = await at(q);
+  }
+  return buf;
+}
+
 async function walk(dir: string) {
   for (const f of readdirSync(dir)) {
     const p = join(dir, f);
@@ -35,7 +49,7 @@ async function walk(dir: string) {
     if (dir.endsWith("/client") || dir.endsWith("/stock")) {
       const name = basename(f, extname(f));
       const widths = [...new Set([...WIDTHS.filter((w) => w < meta.width!), meta.width!])];
-      for (const w of widths) await sharp(p).resize(w).webp({ quality: 88, alphaQuality: 90, smartSubsample: true }).toFile(join(OPT, `${name}-${w}.webp`));
+      for (const w of widths) writeFileSync(join(OPT, `${name}-${w}.webp`), await variant(p, w));
       entry.opt = widths;
     }
     out[key] = entry;

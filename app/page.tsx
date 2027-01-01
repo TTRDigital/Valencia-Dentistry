@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageView } from "@/components/PageView";
-import { getPage } from "@/lib/content";
+import { getAddition, getPage } from "@/lib/content";
+import { pageWithAddition } from "@/lib/content/apply-addition";
 import { buildMetadata, dentistNode, personNode, websiteNode } from "@/lib/seo";
 import { CLIENT } from "@/lib/clientPhotos";
 
@@ -15,5 +16,6 @@ export default async function HomePage() {
   const page = await getPage("home");
   if (!page) notFound();
   // No rating or review structured data (TTR rule); the visible reviews section is unchanged.
-  return <PageView page={page} extraNodes={[websiteNode(), dentistNode(), personNode()]} />;
+  // A published page addition from TTR OS (TTR-5678) for "/": nothing changes without one.
+  return <PageView page={pageWithAddition(page, await getAddition("/"))} extraNodes={[websiteNode(), dentistNode(), personNode()]} />;
 }

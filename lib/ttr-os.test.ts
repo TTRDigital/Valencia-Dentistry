@@ -53,3 +53,12 @@ test("uses TTR_SITE_KEY when given and omits empty optional fields", () => {
     f_form: "Appointment request",
   });
 });
+
+test("TTR-6106: the visit's tags go as f_ fields, and the page is the landing address when none was kept", () => {
+  const body = Object.fromEntries(ttrOsBody({ form: "Appointment request", page: "https://www.valenciasmileexpert.com/contact/", values: { first_name: "Ana", phone: "6615550100" },
+    tags: { utm_source: "google", utm_medium: "cpc", gclid: "Cj0KCQiA123", fbclid: "", utm_term: undefined } }));
+  assert.equal(body.u, "https://www.valenciasmileexpert.com/contact/", "always an address TTR OS can read");
+  assert.equal(body.r, undefined, "no referrer when there was none");
+  assert.deepEqual([body.f_utm_source, body.f_utm_medium, body.f_gclid, body.f_fbclid], ["google", "cpc", "Cj0KCQiA123", undefined]);
+  assert.equal(body.f_form, "Appointment request");
+});

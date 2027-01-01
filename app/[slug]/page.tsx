@@ -4,7 +4,8 @@ import { ContentPageView } from "@/components/ContentPageView";
 import { LegalView } from "@/components/LegalView";
 import { PageView } from "@/components/PageView";
 import { PostView } from "@/components/PostView";
-import { getContentPage, getContentPages, getLegalPage, getLegalPages, getPage, getPages, getPost, getPosts } from "@/lib/content";
+import { getAddition, getContentPage, getContentPages, getLegalPage, getLegalPages, getPage, getPages, getPost, getPosts } from "@/lib/content";
+import { pageWithAddition, postWithAddition } from "@/lib/content/apply-addition";
 import { buildMetadata } from "@/lib/seo";
 
 /**
@@ -50,8 +51,9 @@ export default async function RootSlugPage({ params }: Props) {
   const { slug } = await params;
   const r = await resolve(slug);
   if (!r) notFound();
-  if (r.kind === "page") return <PageView page={r.page} />;
+  // A published page addition from TTR OS (TTR-5678) on a built-in page or post: nothing changes without one.
+  if (r.kind === "page") return <PageView page={pageWithAddition(r.page, await getAddition(r.page.path))} />;
   if (r.kind === "legal") return <LegalView page={r.legal} />;
   if (r.kind === "added") return <ContentPageView page={r.added} />;
-  return <PostView post={r.post} />;
+  return <PostView post={postWithAddition(r.post, await getAddition(r.post.path))} />;
 }

@@ -3,10 +3,16 @@ import { getContentPages, getLegalPages, getPages, getPosts, getServices } from 
 import { dateOrUndefined } from "@/lib/content/normalize";
 import { absoluteUrl } from "@/lib/site";
 
+// Rebuilt at most once an hour (TTR-5678): built only at deploy time, pages published in Sanity since the last deploy
+// (e.g. /how-to-choose-an-implant-dentist/) were missing from the live sitemap.
+export const revalidate = 3600;
+
 const STATIC: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/services/", priority: 0.9, changeFrequency: "monthly" },
   { path: "/category/blogs/", priority: 0.7, changeFrequency: "weekly" },
+  // The HTML sitemap page is linked from every footer and is indexable.
+  { path: "/sitemap/", priority: 0.3, changeFrequency: "monthly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

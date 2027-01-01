@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   for (const [k, label] of Object.entries(LABELS)) if (data[k] != null && data[k] !== "") fields[label] = k === "consent" ? "Yes" : String(data[k]).trim();
   if (mark) fields["Spam check"] = mark;
   const utm: Record<string, string> = {};
-  for (const [k, v] of Object.entries(data)) if (/^utm_/i.test(k) && v) utm[k] = String(v).slice(0, 200);
+  for (const [k, v] of Object.entries(data)) if ((/^utm_/i.test(k) || /^(gclid|fbclid)$/i.test(k)) && v) utm[k] = String(v).slice(0, 300);   // and the ad click ids (TTR-6106)
 
   const result = await deliverLead({
     form: data._form || "Appointment request",
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     fields,
     values: { ...data, spam_check: mark },
     referrer: data._ref ? String(data._ref).slice(0, 500) : undefined,
-    landing: data._landing ? String(data._landing).slice(0, 1000) : /[?&]utm_/i.test(data._page || "") ? data._page : undefined,
+    landing: data._landing ? String(data._landing).slice(0, 1000) : data._page ? String(data._page).slice(0, 1000) : undefined,   // TTR-6106: always an address for TTR OS
     utm,
     submittedAt: new Date().toISOString(),
     ip: ip || undefined,
