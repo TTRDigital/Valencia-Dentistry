@@ -1,4 +1,6 @@
+import { CLIENT } from "../clientPhotos.ts";
 import { inlineText, type Block } from "../markdown.ts";
+import type { SiteImage } from "../types.ts";
 
 /**
  * Layout helpers for the TTR OS page template (components/ContentPageView.tsx).
@@ -93,4 +95,14 @@ export function relatedServices<S extends ServiceLike>(page: { title: string; sl
   const picked = scored.slice(0, max).map((x) => x.s);
   if (picked.length) return picked;
   return services.filter((s) => s.parentPath === "/services/").slice(0, max);
+}
+
+/**
+ * A blog post without a photo of its own (TTR OS writes posts without one) gets the banner photo of the treatment it is
+ * about, as the new pages do, so its frame is never empty: on the post, on its cards and in its article data.
+ */
+export function withPhoto<P extends { title: string; slug: string; image: string; imageAlt: string }>(post: P, services: (ServiceLike & { hero: { image?: SiteImage } })[]): P {
+  if (post.image) return post;
+  const photo = relatedServices(post, services).map((s) => s.hero.image).find((i) => i?.src) ?? CLIENT.reception;
+  return { ...post, image: photo.src, imageAlt: photo.alt };
 }

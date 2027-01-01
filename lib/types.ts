@@ -81,7 +81,7 @@ export type Post = {
   datePublished: string;
   dateModified: string;
   author: string;
-  /** Empty string when the post has no photo (a neutral illustrated panel is shown instead) */
+  /** Never empty once read through getPosts: a post without a photo gets its treatment's (withPhoto in lib/content/page-layout.ts) */
   image: string;
   imageAlt: string;
   keyTakeaways: string[];

@@ -20,7 +20,7 @@ test("builds the TTR OS form payload from a contact form submission", () => {
       message: "Hi",
       consent: "on",
       website: "",
-      _t: "123",
+      _ms: "12000",
     },
   });
   assert.deepEqual(Object.fromEntries(body), {

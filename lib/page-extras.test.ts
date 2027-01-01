@@ -16,6 +16,13 @@ test("short lines after a line ending in ':' show as a list, and no words are lo
   assert.deepEqual(listify([para("Only one:"), para("item")], txt).map((b) => b.t), ["paragraph", "paragraph"]);
 });
 
+test("a short sentence after a list of questions is not shown as one of them", () => {
+  const blocks = [para("Here are some you might want to ask:"), para("What material will it be made from?"), para("How many appointments should I plan for?"), para("Writing the answers down can help you remember them later.")];
+  assert.deepEqual(listify(blocks, txt).map((b) => b.t), ["paragraph", "list", "paragraph"]);
+  // a list that is not made of questions keeps its short last line
+  assert.deepEqual(listify([para("That means:"), para("Brushing"), para("Cleaning between your teeth"), para("Regular visits")], txt).map((b) => b.t), ["paragraph", "list"]);
+});
+
 test("reviews on the page's subject come first; none name the former dentist", () => {
   assert.equal(reviewsFor({ title: "Dental Veneers Valencia, CA", slug: "dental-veneers-valencia" }, 3)[0].name, "Shantel Yaghoobian");
   assert.ok(reviewsFor({ title: "Implant Abutments Explained", slug: "implant-abutment-valencia" }, 3).some((r) => r.name === "Michael Davidson"));
