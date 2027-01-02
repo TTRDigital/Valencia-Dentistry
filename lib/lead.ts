@@ -1,10 +1,12 @@
 import "server-only";
 import { ttrOsBody, TTR_OS_FORM_URL } from "./ttr-os.ts";
+import { signedBody, ttrOsSignature, keptBySigned } from "./ttr-os-sign.ts";
 
 /**
  * Delivers a website form submission. Main destination: TTR OS
  * (form-encoded POST to /api/site/form, always on; site key from TTR_SITE_KEY
- * or the public tracker key). Optional extras: email through Resend
+ * or the public tracker key), signed with TTR_FORM_SECRET when it is set (the
+ * form guard, TTR-5054: TTR OS then says whether it kept the lead). Optional extras: email through Resend
  * (RESEND_API_KEY + LEAD_EMAIL_TO) and a legacy GoHighLevel webhook
  * (GHL_WEBHOOK_URL, flat JSON; unused unless set). Failures are logged with
  * the full lead so it is never lost silently.
@@ -34,11 +36,15 @@ export function phoneE164(raw = "") {
   return raw.trim();
 }
 
-async function post(url: string, init: RequestInit) {
+async function post(url: string, init: RequestInit, check?: (res: Response) => Promise<unknown>) {
   let last: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(url, { ...init, signal: AbortSignal.timeout(8000), cache: "no-store" });
+      // A signed copy: TTR OS answers what it did; a refusal (a pitch, a bad signature) is final, never tried again.
+      if (check && res.status < 500 && res.status !== 429) {
+        try { await check(res); return; } catch (err) { last = err; break; }
+      }
       if (res.ok) return;
       last = new Error(`${new URL(url).host} answered ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
       if (res.status !== 429 && res.status < 500) break;
@@ -90,20 +96,26 @@ export async function deliverLead(lead: Lead): Promise<{ delivered: boolean; con
   const webhook = clean(process.env.GHL_WEBHOOK_URL);
   const payload = payloadFor(lead);
 
-  // Main delivery: TTR OS (answers 204). Same 8s timeout + retries as the others.
-  const ttr = post(TTR_OS_FORM_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: ttrOsBody({
-      siteKey: clean(process.env.TTR_SITE_KEY),
-      form: lead.form,
-      page: lead.page,
-      referrer: lead.referrer,
-      landing: lead.landing,
-      tags: lead.utm,   // TTR-6106: the UTM tags and ad click ids (gclid, fbclid) of the visit
-      values: lead.values ?? {},
-    }).toString(),
+  // Main delivery: TTR OS. Same 8s timeout + retries as the others. With TTR_FORM_SECRET the copy is signed (the form guard) and counts
+  // only when TTR OS says it kept it; without it, it goes unsigned as before (TTR OS answers 204 either way).
+  const body = ttrOsBody({
+    siteKey: clean(process.env.TTR_SITE_KEY),
+    form: lead.form,
+    page: lead.page,
+    referrer: lead.referrer,
+    landing: lead.landing,
+    tags: lead.utm,   // TTR-6106: the UTM tags and ad click ids (gclid, fbclid) of the visit
+    values: lead.values ?? {},
   });
+  const secret = clean(process.env.TTR_FORM_SECRET);
+  const signed = secret ? signedBody(body, { ip: lead.ip }) : "";
+  const ttr = secret
+    ? post(TTR_OS_FORM_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "x-ttr-signature": ttrOsSignature(signed, secret), ...(lead.ip ? { "X-Forwarded-For": lead.ip } : {}) },
+        body: signed,
+      }, keptBySigned)
+    : post(TTR_OS_FORM_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
   tasks.push(ttr);
 
   // Legacy GoHighLevel webhook: only when GHL_WEBHOOK_URL is set.
